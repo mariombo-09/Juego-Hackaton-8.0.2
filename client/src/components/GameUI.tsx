@@ -1,0 +1,97 @@
+import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
+
+export default function GameUI() {
+  const { 
+    score, 
+    lives, 
+    gameState, 
+    startGame, 
+    restartGame,
+    classificationMessage,
+    combo 
+  } = useRecyclingGame();
+
+  if (gameState === 'menu') {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
+        <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
+          <h1 className="text-4xl font-bold text-green-600 mb-4">
+            🌍 EcoRunner 🌍
+          </h1>
+          <p className="text-lg text-gray-700 mb-6">
+            ¡Ayuda a limpiar las calles clasificando la basura correctamente!
+          </p>
+          <div className="mb-6 text-left">
+            <h3 className="font-bold text-lg mb-2">Controles:</h3>
+            <p className="text-sm mb-1">← → : Cambiar carril</p>
+            <p className="text-sm mb-1">Espacio: Saltar y clasificar</p>
+            <p className="text-sm">R: Reiniciar</p>
+          </div>
+          <div className="mb-6 text-left">
+            <h3 className="font-bold text-lg mb-2">Reciclaje:</h3>
+            <p className="text-sm mb-1">🔴 Plástico</p>
+            <p className="text-sm mb-1">🔵 Vidrio</p>
+            <p className="text-sm mb-1">🟢 Orgánico</p>
+            <p className="text-sm">🟡 Papel</p>
+          </div>
+          <button
+            onClick={startGame}
+            className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-xl"
+          >
+            ¡Empezar!
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (gameState === 'gameOver') {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
+        <div className="bg-white rounded-lg p-8 text-center shadow-lg">
+          <h2 className="text-3xl font-bold text-red-600 mb-4">¡Juego Terminado!</h2>
+          <p className="text-xl mb-4">Puntuación Final: {score}</p>
+          <button
+            onClick={restartGame}
+            className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded mr-4"
+          >
+            Jugar de Nuevo
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {/* HUD */}
+      <div className="absolute top-4 left-4 bg-black bg-opacity-70 text-white p-4 rounded-lg z-10">
+        <div className="text-xl font-bold mb-2">Puntuación: {score}</div>
+        <div className="text-lg mb-2">Vidas: {'❤️'.repeat(lives)}</div>
+        {combo > 1 && (
+          <div className="text-yellow-400 text-lg font-bold">
+            ¡Combo x{combo}!
+          </div>
+        )}
+      </div>
+
+      {/* Classification feedback */}
+      {classificationMessage && (
+        <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
+          <div className={`text-3xl font-bold px-6 py-3 rounded-lg ${
+            classificationMessage.includes('¡Correcto!') 
+              ? 'bg-green-500 text-white' 
+              : 'bg-red-500 text-white'
+          }`}>
+            {classificationMessage}
+          </div>
+        </div>
+      )}
+
+      {/* Instructions */}
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-70 text-white p-2 rounded text-sm z-10">
+        Usa ← → para cambiar carril • ESPACIO para saltar y clasificar
+      </div>
+    </>
+  );
+}

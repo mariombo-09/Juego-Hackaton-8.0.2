@@ -1,0 +1,22 @@
+export type GameState = 'menu' | 'playing' | 'gameOver';
+
+export type TrashType = 'plastic' | 'glass' | 'organic' | 'paper';
+
+export interface Vector3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface TrashObstacle {
+  id: number;
+  trashType: TrashType;
+  position: Vector3;
+  lane: number; // 0 = left, 1 = center, 2 = right
+}
+
+export interface RecyclingBin {
+  type: TrashType;
+  position: Vector3;
+  color: string;
+}
