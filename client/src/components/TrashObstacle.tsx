@@ -29,20 +29,14 @@ export default function TrashObstacle({ obstacle }: Props) {
     }
   }, [obstacle.trashType]);
 
-  useFrame((state, delta) => {
+  useFrame(() => {
     if (meshRef.current) {
-      // Move obstacle towards camera
-      obstacle.position.z += gameSpeed * delta;
+      // Keep obstacle at fixed position - no movement
       meshRef.current.position.set(
         obstacle.position.x,
         obstacle.position.y,
         obstacle.position.z
       );
-
-      // Remove obstacle if it's too far behind
-      if (obstacle.position.z > 5) {
-        removeObstacle(obstacle.id);
-      }
     }
   });
 

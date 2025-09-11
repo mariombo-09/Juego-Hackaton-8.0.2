@@ -17,7 +17,7 @@ interface RecyclingGameState {
   
   // Player state
   playerPosition: Vector3;
-  playerLane: number; // 0 = left, 1 = center, 2 = right
+  playerLane: number; // 0 = glass (left), 1 = organic, 2 = paper, 3 = plastic (right)
   isJumping: boolean;
   jumpStartTime: number;
   
@@ -44,7 +44,7 @@ interface RecyclingGameState {
   completeTutorial: () => void;
 }
 
-const LANE_POSITIONS = [-2, 0, 2]; // x positions for left, center, right lanes
+const LANE_POSITIONS = [-3, -1, 1, 3]; // x positions for 4 lanes: glass, organic, paper, plastic
 const JUMP_DURATION = 0.8; // seconds
 const JUMP_HEIGHT = 2;
 
@@ -80,7 +80,7 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     id: 'classification',
     title: 'Clasificación Correcta',
-    description: 'Muévete al carril del cubo correcto y salta para clasificar. Plástico=amarillo (derecha), Vidrio=verde (izquierda), Orgánico=marrón (centro), Papel=azul (atrás).',
+    description: 'Muévete al carril del cubo correcto y salta para clasificar. De izquierda a derecha: Vidrio=verde, Orgánico=marrón, Papel=azul, Plástico=amarillo.',
     instruction: 'Clasifica correctamente la basura que aparece',
     targetAction: 'classify-correct',
     completionMessage: '¡Perfecto! Has aprendido a reciclar correctamente.',
@@ -102,7 +102,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     tutorialCompleted: false,
     
     playerPosition: { x: 0, y: 0.5, z: 0 },
-    playerLane: 1, // Start in center lane
+    playerLane: 1, // Start in second lane (organic)
     isJumping: false,
     jumpStartTime: 0,
     
@@ -166,7 +166,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     },
     
     setPlayerLane: (lane: number) => {
-      const clampedLane = Math.max(0, Math.min(2, lane));
+      const clampedLane = Math.max(0, Math.min(3, lane));
       console.log(`Setting player lane to ${clampedLane}`);
       
       set((state) => ({
@@ -204,7 +204,10 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       const { nextObstacleId } = get();
       const trashTypes: TrashType[] = ['plastic', 'glass', 'organic', 'paper'];
       const randomType = trashTypes[Math.floor(Math.random() * trashTypes.length)];
-      const randomLane = Math.floor(Math.random() * 3);
+      const randomLane = Math.floor(Math.random() * 4); // Now using 4 lanes
+      
+      // Spawn obstacles within interaction range (z between -2 and 2)
+      const randomZ = (Math.random() - 0.5) * 4; // Between -2 and 2
       
       const obstacle: TrashObstacle = {
         id: nextObstacleId,
@@ -212,7 +215,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         position: {
           x: LANE_POSITIONS[randomLane],
           y: 0.3,
-          z: -30
+          z: randomZ
         },
         lane: randomLane
       };
@@ -298,20 +301,18 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       
       // Determine correct classification based on player lane and trash type
       switch (playerLane) {
-        case 0: // Left lane - Glass
+        case 0: // Lane 0 - Glass (green)
           isCorrect = obstacle.trashType === 'glass';
           break;
-        case 1: // Center lane - Organic
+        case 1: // Lane 1 - Organic (brown)
           isCorrect = obstacle.trashType === 'organic';
           break;
-        case 2: // Right lane - Plastic
+        case 2: // Lane 2 - Paper (blue)
+          isCorrect = obstacle.trashType === 'paper';
+          break;
+        case 3: // Lane 3 - Plastic (yellow)
           isCorrect = obstacle.trashType === 'plastic';
           break;
-      }
-      
-      // Special case for paper - only correct when jumping in center and moving to back bin
-      if (obstacle.trashType === 'paper' && playerLane === 1) {
-        isCorrect = true;
       }
       
       if (isCorrect) {

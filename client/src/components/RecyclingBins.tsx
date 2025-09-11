@@ -2,11 +2,12 @@ import { useMemo } from "react";
 import * as THREE from "three";
 
 export default function RecyclingBins() {
-  // Pre-calculate bin positions
+  // Pre-calculate bin positions to match 4-lane system: [-3, -1, 1, 3]
   const binPositions = useMemo(() => [
-    { x: -2, color: '#4CAF50', type: 'glass' },      // Left - Glass (Green)
-    { x: 0, color: '#8D6E63', type: 'organic' },     // Center - Organic (Brown)
-    { x: 2, color: '#F8E71C', type: 'plastic' }      // Right - Plastic (Yellow)
+    { x: -3, color: '#4CAF50', type: 'glass' },      // Lane 0 - Glass (Green)
+    { x: -1, color: '#8D6E63', type: 'organic' },    // Lane 1 - Organic (Brown)
+    { x: 1, color: '#2196F3', type: 'paper' },       // Lane 2 - Paper (Blue)
+    { x: 3, color: '#F8E71C', type: 'plastic' }      // Lane 3 - Plastic (Yellow)
   ], []);
 
   return (
@@ -30,26 +31,14 @@ export default function RecyclingBins() {
             <boxGeometry args={[0.2, 0.2, 0.02]} />
             <meshLambertMaterial color="#FFFFFF" />
           </mesh>
+          
+          {/* Type label on bin */}
+          <mesh position={[0, 0.2, 0.51]} castShadow>
+            <boxGeometry args={[0.3, 0.1, 0.02]} />
+            <meshLambertMaterial color={new THREE.Color(bin.color).multiplyScalar(0.6)} />
+          </mesh>
         </group>
       ))}
-      
-      {/* Paper bin (blue) positioned slightly behind */}
-      <group position={[0, 0, -1]}>
-        <mesh position={[0, 0.5, 0]} castShadow>
-          <cylinderGeometry args={[0.4, 0.5, 1, 8]} />
-          <meshLambertMaterial color="#2196F3" />
-        </mesh>
-        
-        <mesh position={[0, 1.1, 0]} castShadow>
-          <cylinderGeometry args={[0.45, 0.45, 0.1, 8]} />
-          <meshLambertMaterial color={new THREE.Color("#2196F3").multiplyScalar(0.8)} />
-        </mesh>
-        
-        <mesh position={[0, 0.5, 0.51]} castShadow>
-          <boxGeometry args={[0.2, 0.2, 0.02]} />
-          <meshLambertMaterial color="#FFFFFF" />
-        </mesh>
-      </group>
     </group>
   );
 }

@@ -19,16 +19,16 @@ export default function Game() {
     if (gameState === 'playing') {
       updateGame(delta);
       
-      // Spawn obstacles periodically
-      if (Math.random() < 0.008) { // Adjust spawn rate
+      // Spawn fewer obstacles since they're static (reduce spawn rate significantly)
+      if (obstacles.length < 15 && Math.random() < 0.002) { // Limit to 15 obstacles max
         spawnObstacle();
       }
     } else if (gameState === 'tutorial') {
       // Tutorial mode - spawn specific obstacles for learning
       updateGame(delta);
       
-      // Spawn tutorial-specific obstacles less frequently
-      if (Math.random() < 0.003) {
+      // Spawn tutorial-specific obstacles less frequently and with limit
+      if (obstacles.length < 8 && Math.random() < 0.001) { // Limit to 8 obstacles in tutorial
         spawnObstacle();
       }
     }

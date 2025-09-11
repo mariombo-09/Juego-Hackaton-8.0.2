@@ -13,7 +13,7 @@ enum Controls {
 }
 
 export default function Player() {
-  const meshRef = useRef<Mesh>(null);
+  const meshRef = useRef<THREE.Group>(null);
   const [subscribeKeys, getKeys] = useKeyboardControls<Controls>();
   const { 
     playerPosition, 
@@ -48,7 +48,7 @@ export default function Player() {
       (pressed) => {
         if (pressed && (gameState === 'playing' || gameState === 'tutorial')) {
           console.log("Right key pressed, current lane:", playerLane);
-          setPlayerLane(Math.min(2, playerLane + 1));
+          setPlayerLane(Math.min(3, playerLane + 1));
           
           // Tutorial progression
           if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'move-right') {
@@ -90,9 +90,59 @@ export default function Player() {
   });
 
   return (
-    <mesh ref={meshRef} position={[0, 0.5, 0]} castShadow>
-      <boxGeometry args={[0.5, 1, 0.5]} />
-      <meshLambertMaterial color="#4A90E2" />
-    </mesh>
+    <group ref={meshRef} position={[0, 0.5, 0]} castShadow>
+      {/* Head */}
+      <mesh position={[0, 0.8, 0]} castShadow>
+        <sphereGeometry args={[0.2, 16, 16]} />
+        <meshLambertMaterial color="#FFD8B5" />
+      </mesh>
+      
+      {/* Body */}
+      <mesh position={[0, 0.2, 0]} castShadow>
+        <boxGeometry args={[0.4, 0.6, 0.3]} />
+        <meshLambertMaterial color="#FF6B6B" />
+      </mesh>
+      
+      {/* Left Arm */}
+      <mesh position={[-0.3, 0.3, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.08, 0.4, 8]} />
+        <meshLambertMaterial color="#FFD8B5" />
+      </mesh>
+      
+      {/* Right Arm */}
+      <mesh position={[0.3, 0.3, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.08, 0.4, 8]} />
+        <meshLambertMaterial color="#FFD8B5" />
+      </mesh>
+      
+      {/* Left Leg */}
+      <mesh position={[-0.12, -0.3, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.08, 0.5, 8]} />
+        <meshLambertMaterial color="#4ECDC4" />
+      </mesh>
+      
+      {/* Right Leg */}
+      <mesh position={[0.12, -0.3, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.08, 0.5, 8]} />
+        <meshLambertMaterial color="#4ECDC4" />
+      </mesh>
+      
+      {/* Eyes */}
+      <mesh position={[-0.08, 0.85, 0.18]} castShadow>
+        <sphereGeometry args={[0.03, 8, 8]} />
+        <meshLambertMaterial color="#000000" />
+      </mesh>
+      
+      <mesh position={[0.08, 0.85, 0.18]} castShadow>
+        <sphereGeometry args={[0.03, 8, 8]} />
+        <meshLambertMaterial color="#000000" />
+      </mesh>
+      
+      {/* Hair */}
+      <mesh position={[0, 0.95, 0]} castShadow>
+        <boxGeometry args={[0.3, 0.15, 0.3]} />
+        <meshLambertMaterial color="#8B4513" />
+      </mesh>
+    </group>
   );
 }
