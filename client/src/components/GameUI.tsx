@@ -6,9 +6,13 @@ export default function GameUI() {
     lives, 
     gameState, 
     startGame, 
+    startTutorial,
     restartGame,
     classificationMessage,
-    combo 
+    combo,
+    currentTutorialStep,
+    nextTutorialStep,
+    completeTutorial 
   } = useRecyclingGame();
 
   if (gameState === 'menu') {
@@ -34,14 +38,69 @@ export default function GameUI() {
             <p className="text-sm mb-1">🟢 Orgánico</p>
             <p className="text-sm">🟡 Papel</p>
           </div>
-          <button
-            onClick={startGame}
-            className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-xl"
-          >
-            ¡Empezar!
-          </button>
+          <div className="space-y-4">
+            <button
+              onClick={startTutorial}
+              className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg text-xl w-full"
+            >
+              🎓 Tutorial
+            </button>
+            <button
+              onClick={startGame}
+              className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-xl w-full"
+            >
+              ¡Jugar Ahora!
+            </button>
+          </div>
         </div>
       </div>
+    );
+  }
+
+  if (gameState === 'tutorial') {
+    return (
+      <>
+        {/* Tutorial HUD - simplified */}
+        <div className="absolute top-4 left-4 bg-blue-600 bg-opacity-90 text-white p-4 rounded-lg z-10 max-w-md">
+          <div className="text-lg font-bold mb-2">🎓 Tutorial EcoRunner</div>
+          {currentTutorialStep && (
+            <>
+              <h3 className="text-lg font-bold mb-2">{currentTutorialStep.title}</h3>
+              <p className="text-sm mb-3">{currentTutorialStep.description}</p>
+              <p className="text-yellow-200 font-semibold">{currentTutorialStep.instruction}</p>
+            </>
+          )}
+        </div>
+        
+        {/* Tutorial Controls */}
+        <div className="absolute bottom-4 right-4 bg-white bg-opacity-90 p-4 rounded-lg z-10">
+          <button
+            onClick={nextTutorialStep}
+            className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded mr-2"
+          >
+            Continuar
+          </button>
+          <button
+            onClick={completeTutorial}
+            className="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
+          >
+            Saltar Tutorial
+          </button>
+        </div>
+
+        {/* Tutorial classification feedback */}
+        {classificationMessage && (
+          <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
+            <div className={`text-2xl font-bold px-6 py-3 rounded-lg ${
+              classificationMessage.includes('¡Correcto!') || classificationMessage.includes('¡Bien!') || classificationMessage.includes('¡Excelente!')
+                ? 'bg-green-500 text-white' 
+                : 'bg-blue-500 text-white'
+            }`}>
+              {classificationMessage}
+            </div>
+          </div>
+        )}
+      </>
     );
   }
 

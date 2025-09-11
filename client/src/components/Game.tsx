@@ -23,6 +23,14 @@ export default function Game() {
       if (Math.random() < 0.008) { // Adjust spawn rate
         spawnObstacle();
       }
+    } else if (gameState === 'tutorial') {
+      // Tutorial mode - spawn specific obstacles for learning
+      updateGame(delta);
+      
+      // Spawn tutorial-specific obstacles less frequently
+      if (Math.random() < 0.003) {
+        spawnObstacle();
+      }
     }
   });
 
@@ -31,7 +39,7 @@ export default function Game() {
       <Lights />
       <Environment />
       
-      {gameState !== 'menu' && (
+      {(gameState === 'playing' || gameState === 'tutorial') && (
         <>
           <Player />
           <RecyclingBins />

@@ -21,7 +21,9 @@ export default function Player() {
     setPlayerLane, 
     jump, 
     gameState,
-    playerLane 
+    playerLane,
+    currentTutorialStep,
+    nextTutorialStep
   } = useRecyclingGame();
 
   // Handle keyboard input
@@ -29,9 +31,14 @@ export default function Player() {
     const unsubscribeLeft = subscribeKeys(
       (state) => state.left,
       (pressed) => {
-        if (pressed && gameState === 'playing') {
+        if (pressed && (gameState === 'playing' || gameState === 'tutorial')) {
           console.log("Left key pressed, current lane:", playerLane);
           setPlayerLane(Math.max(0, playerLane - 1));
+          
+          // Tutorial progression
+          if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'move-left') {
+            setTimeout(() => nextTutorialStep(), 1000);
+          }
         }
       }
     );
@@ -39,9 +46,14 @@ export default function Player() {
     const unsubscribeRight = subscribeKeys(
       (state) => state.right,
       (pressed) => {
-        if (pressed && gameState === 'playing') {
+        if (pressed && (gameState === 'playing' || gameState === 'tutorial')) {
           console.log("Right key pressed, current lane:", playerLane);
           setPlayerLane(Math.min(2, playerLane + 1));
+          
+          // Tutorial progression
+          if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'move-right') {
+            setTimeout(() => nextTutorialStep(), 1000);
+          }
         }
       }
     );
@@ -49,9 +61,14 @@ export default function Player() {
     const unsubscribeJump = subscribeKeys(
       (state) => state.jump,
       (pressed) => {
-        if (pressed && gameState === 'playing' && !isJumping) {
+        if (pressed && (gameState === 'playing' || gameState === 'tutorial') && !isJumping) {
           console.log("Jump key pressed");
           jump();
+          
+          // Tutorial progression
+          if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'jump') {
+            setTimeout(() => nextTutorialStep(), 800);
+          }
         }
       }
     );

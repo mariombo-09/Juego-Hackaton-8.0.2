@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
-import { TrashObstacle, GameState, TrashType, Vector3 } from "../../types/game";
+import { TrashObstacle, GameState, TrashType, Vector3, TutorialStep } from "../../types/game";
 
 interface RecyclingGameState {
   // Game state
@@ -9,6 +9,11 @@ interface RecyclingGameState {
   lives: number;
   gameSpeed: number;
   combo: number;
+  
+  // Tutorial state
+  tutorialStep: number;
+  currentTutorialStep: TutorialStep | null;
+  tutorialCompleted: boolean;
   
   // Player state
   playerPosition: Vector3;
@@ -26,6 +31,7 @@ interface RecyclingGameState {
   
   // Actions
   startGame: () => void;
+  startTutorial: () => void;
   restartGame: () => void;
   endGame: () => void;
   setPlayerLane: (lane: number) => void;
@@ -34,11 +40,52 @@ interface RecyclingGameState {
   removeObstacle: (id: number) => void;
   updateGame: (delta: number) => void;
   classifyTrash: (obstacle: TrashObstacle) => void;
+  nextTutorialStep: () => void;
+  completeTutorial: () => void;
 }
 
 const LANE_POSITIONS = [-2, 0, 2]; // x positions for left, center, right lanes
 const JUMP_DURATION = 0.8; // seconds
 const JUMP_HEIGHT = 2;
+
+const TUTORIAL_STEPS: TutorialStep[] = [
+  {
+    id: 'welcome',
+    title: '¡Bienvenido a EcoRunner!',
+    description: 'Aprenderás a clasificar basura para ayudar al medio ambiente.',
+    instruction: 'Lee la información y haz clic en "Continuar"',
+  },
+  {
+    id: 'movement',
+    title: 'Movimiento por Carriles',
+    description: 'Usa las teclas de flecha o A/D para moverte entre carriles.',
+    instruction: 'Prueba mover tu personaje a la izquierda',
+    targetAction: 'move-left',
+    completionMessage: '¡Bien! Ahora prueba mover a la derecha',
+  },
+  {
+    id: 'jumping',
+    title: 'Saltar y Clasificar',
+    description: 'Presiona ESPACIO para saltar sobre obstáculos y clasificar basura.',
+    instruction: 'Presiona ESPACIO para saltar',
+    targetAction: 'jump',
+    completionMessage: '¡Excelente! El salto también sirve para clasificar basura.',
+  },
+  {
+    id: 'trash-types',
+    title: 'Tipos de Basura',
+    description: 'Hay 4 tipos de basura: Plástico (rojo), Vidrio (azul), Orgánico (verde), y Papel (amarillo).',
+    instruction: 'Observa los colores de cada tipo de basura',
+  },
+  {
+    id: 'classification',
+    title: 'Clasificación Correcta',
+    description: 'Salta cuando estés en el carril correcto para clasificar la basura en su cubo correspondiente.',
+    instruction: 'Clasifica correctamente la basura que aparece',
+    targetAction: 'classify-correct',
+    completionMessage: '¡Perfecto! Has aprendido a reciclar correctamente.',
+  }
+];
 
 export const useRecyclingGame = create<RecyclingGameState>()(
   subscribeWithSelector((set, get) => ({
@@ -48,6 +95,11 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     lives: 3,
     gameSpeed: 8,
     combo: 1,
+    
+    // Tutorial state
+    tutorialStep: 0,
+    currentTutorialStep: null,
+    tutorialCompleted: false,
     
     playerPosition: { x: 0, y: 0.5, z: 0 },
     playerLane: 1, // Start in center lane
@@ -71,6 +123,22 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         playerPosition: { x: 0, y: 0.5, z: 0 },
         isJumping: false,
         combo: 1
+      });
+    },
+    
+    startTutorial: () => {
+      console.log("Starting tutorial");
+      set({
+        gameState: 'tutorial',
+        score: 0,
+        lives: 3,
+        obstacles: [],
+        playerLane: 1,
+        playerPosition: { x: 0, y: 0.5, z: 0 },
+        isJumping: false,
+        combo: 1,
+        tutorialStep: 0,
+        currentTutorialStep: TUTORIAL_STEPS[0]
       });
     },
     
@@ -276,6 +344,39 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       });
       
       console.log(`Classification: ${message}`);
+    },
+    
+    nextTutorialStep: () => {
+      const { tutorialStep } = get();
+      const nextStep = tutorialStep + 1;
+      
+      if (nextStep >= TUTORIAL_STEPS.length) {
+        get().completeTutorial();
+        return;
+      }
+      
+      set({
+        tutorialStep: nextStep,
+        currentTutorialStep: TUTORIAL_STEPS[nextStep]
+      });
+    },
+    
+    completeTutorial: () => {
+      set({
+        tutorialCompleted: true,
+        gameState: 'menu',
+        currentTutorialStep: null
+      });
+      
+      // Show completion message
+      const timeout = setTimeout(() => {
+        set({ classificationMessage: null, messageTimeout: null });
+      }, 3000);
+      
+      set({
+        classificationMessage: '¡Tutorial completado! Ahora puedes jugar el juego completo.',
+        messageTimeout: timeout
+      });
     }
   }))
 );
