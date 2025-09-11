@@ -32,11 +32,18 @@ export default function GameUI() {
             <p className="text-sm">R: Reiniciar</p>
           </div>
           <div className="mb-6 text-left">
-            <h3 className="font-bold text-lg mb-2">Reciclaje:</h3>
-            <p className="text-sm mb-1">🔴 Plástico</p>
-            <p className="text-sm mb-1">🔵 Vidrio</p>
-            <p className="text-sm mb-1">🟢 Orgánico</p>
-            <p className="text-sm">🟡 Papel</p>
+            <h3 className="font-bold text-lg mb-2">Reciclaje Correcto:</h3>
+            <p className="text-sm mb-1">🟡 Plástico (amarillo)</p>
+            <p className="text-sm mb-1">🟢 Vidrio (verde)</p>
+            <p className="text-sm mb-1">🟤 Orgánico (marrón)</p>
+            <p className="text-sm">🔵 Papel (azul)</p>
+          </div>
+          <div className="mb-6 text-left">
+            <h3 className="font-bold text-lg mb-2">Cómo Jugar:</h3>
+            <p className="text-sm mb-1">• Muévete entre carriles con ← →</p>
+            <p className="text-sm mb-1">• Colócate en el carril del cubo correcto</p>
+            <p className="text-sm mb-1">• Salta con ESPACIO para clasificar</p>
+            <p className="text-sm">• Evita chocar con la basura sin clasificar</p>
           </div>
           <div className="space-y-4">
             <button

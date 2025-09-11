@@ -17,13 +17,13 @@ export default function TrashObstacle({ obstacle }: Props) {
   const { color, geometry } = useMemo(() => {
     switch (obstacle.trashType) {
       case 'plastic':
-        return { color: '#FF6B6B', geometry: [0.3, 0.8, 0.3] as [number, number, number] }; // Red bottle shape
+        return { color: '#F8E71C', geometry: [0.3, 0.8, 0.3] as [number, number, number] }; // Yellow bottle shape
       case 'glass':
-        return { color: '#4ECDC4', geometry: [0.25, 0.9, 0.25] as [number, number, number] }; // Teal bottle shape
+        return { color: '#4CAF50', geometry: [0.25, 0.9, 0.25] as [number, number, number] }; // Green bottle shape
       case 'organic':
-        return { color: '#95E1D3', geometry: [0.4, 0.2, 0.6] as [number, number, number] }; // Green flat shape (banana)
+        return { color: '#8D6E63', geometry: [0.4, 0.2, 0.6] as [number, number, number] }; // Brown flat shape (organic waste)
       case 'paper':
-        return { color: '#F8E71C', geometry: [0.5, 0.1, 0.7] as [number, number, number] }; // Yellow flat shape
+        return { color: '#2196F3', geometry: [0.5, 0.1, 0.7] as [number, number, number] }; // Blue flat shape
       default:
         return { color: '#666666', geometry: [0.4, 0.4, 0.4] as [number, number, number] };
     }

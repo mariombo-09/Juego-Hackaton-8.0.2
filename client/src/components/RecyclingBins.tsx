@@ -4,9 +4,9 @@ import * as THREE from "three";
 export default function RecyclingBins() {
   // Pre-calculate bin positions
   const binPositions = useMemo(() => [
-    { x: -2, color: '#4ECDC4', type: 'glass' },      // Left - Glass (Teal)
-    { x: 0, color: '#95E1D3', type: 'organic' },     // Center - Organic (Green)
-    { x: 2, color: '#FF6B6B', type: 'plastic' }      // Right - Plastic (Red)
+    { x: -2, color: '#4CAF50', type: 'glass' },      // Left - Glass (Green)
+    { x: 0, color: '#8D6E63', type: 'organic' },     // Center - Organic (Brown)
+    { x: 2, color: '#F8E71C', type: 'plastic' }      // Right - Plastic (Yellow)
   ], []);
 
   return (
@@ -33,16 +33,16 @@ export default function RecyclingBins() {
         </group>
       ))}
       
-      {/* Paper bin (yellow) positioned slightly behind */}
+      {/* Paper bin (blue) positioned slightly behind */}
       <group position={[0, 0, -1]}>
         <mesh position={[0, 0.5, 0]} castShadow>
           <cylinderGeometry args={[0.4, 0.5, 1, 8]} />
-          <meshLambertMaterial color="#F8E71C" />
+          <meshLambertMaterial color="#2196F3" />
         </mesh>
         
         <mesh position={[0, 1.1, 0]} castShadow>
           <cylinderGeometry args={[0.45, 0.45, 0.1, 8]} />
-          <meshLambertMaterial color={new THREE.Color("#F8E71C").multiplyScalar(0.8)} />
+          <meshLambertMaterial color={new THREE.Color("#2196F3").multiplyScalar(0.8)} />
         </mesh>
         
         <mesh position={[0, 0.5, 0.51]} castShadow>

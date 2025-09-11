@@ -73,14 +73,14 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   },
   {
     id: 'trash-types',
-    title: 'Tipos de Basura',
-    description: 'Hay 4 tipos de basura: Plástico (rojo), Vidrio (azul), Orgánico (verde), y Papel (amarillo).',
-    instruction: 'Observa los colores de cada tipo de basura',
+    title: 'Tipos de Basura y Colores',
+    description: 'Hay 4 tipos de basura: Plástico (amarillo), Vidrio (verde), Orgánico (marrón), y Papel (azul).',
+    instruction: 'Memoriza los colores correctos para cada tipo de basura',
   },
   {
     id: 'classification',
     title: 'Clasificación Correcta',
-    description: 'Salta cuando estés en el carril correcto para clasificar la basura en su cubo correspondiente.',
+    description: 'Muévete al carril del cubo correcto y salta para clasificar. Plástico=amarillo (derecha), Vidrio=verde (izquierda), Orgánico=marrón (centro), Papel=azul (atrás).',
     instruction: 'Clasifica correctamente la basura que aparece',
     targetAction: 'classify-correct',
     completionMessage: '¡Perfecto! Has aprendido a reciclar correctamente.',

@@ -96,7 +96,7 @@ export default function Environment() {
       {Array.from({ length: 15 }, (_, i) => {
         const x = (Math.random() - 0.5) * 18;
         const z = -Math.random() * 40 - 5;
-        const trashColors = ['#FF6B6B', '#4ECDC4', '#95E1D3', '#F8E71C'];
+        const trashColors = ['#F8E71C', '#4CAF50', '#8D6E63', '#2196F3']; // Yellow, Green, Brown, Blue
         const color = trashColors[Math.floor(Math.random() * trashColors.length)];
         
         return (
