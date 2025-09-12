@@ -20,6 +20,9 @@ interface RecyclingGameState {
   playerLane: number; // 0 = glass (left), 1 = organic, 2 = paper, 3 = plastic (right)
   isJumping: boolean;
   jumpStartTime: number;
+  runningSpeed: number;
+  distanceTraveled: number;
+  lastSpawnDistance: number;
   
   // Game objects
   obstacles: TrashObstacle[];
@@ -37,6 +40,7 @@ interface RecyclingGameState {
   setPlayerLane: (lane: number) => void;
   jump: () => void;
   spawnObstacle: () => void;
+  shouldSpawnObstacle: () => boolean;
   removeObstacle: (id: number) => void;
   updateGame: (delta: number) => void;
   classifyTrash: (obstacle: TrashObstacle) => void;
@@ -47,6 +51,12 @@ interface RecyclingGameState {
 const LANE_POSITIONS = [-3, -1, 1, 3]; // x positions for 4 lanes: glass, organic, paper, plastic
 const JUMP_DURATION = 0.8; // seconds
 const JUMP_HEIGHT = 2;
+
+// Distance-based spawning constants
+const SPAWN_DISTANCE_PLAYING = 8; // Spawn obstacle every 8 units in playing mode
+const SPAWN_DISTANCE_TUTORIAL = 12; // Spawn obstacle every 12 units in tutorial mode
+const MAX_OBSTACLES_PLAYING = 15; // Maximum obstacles in playing mode
+const MAX_OBSTACLES_TUTORIAL = 8; // Maximum obstacles in tutorial mode
 
 const TUTORIAL_STEPS: TutorialStep[] = [
   {
@@ -105,6 +115,9 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     playerLane: 1, // Start in second lane (organic)
     isJumping: false,
     jumpStartTime: 0,
+    runningSpeed: 5,
+    distanceTraveled: 0,
+    lastSpawnDistance: 0,
     
     obstacles: [],
     nextObstacleId: 1,
@@ -122,7 +135,9 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         playerLane: 1,
         playerPosition: { x: 0, y: 0.5, z: 0 },
         isJumping: false,
-        combo: 1
+        combo: 1,
+        distanceTraveled: 0,
+        lastSpawnDistance: 0
       });
     },
     
@@ -137,6 +152,8 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         playerPosition: { x: 0, y: 0.5, z: 0 },
         isJumping: false,
         combo: 1,
+        distanceTraveled: 0,
+        lastSpawnDistance: 0,
         tutorialStep: 0,
         currentTutorialStep: TUTORIAL_STEPS[0]
       });
@@ -156,7 +173,9 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         isJumping: false,
         classificationMessage: null,
         messageTimeout: null,
-        combo: 1
+        combo: 1,
+        distanceTraveled: 0,
+        lastSpawnDistance: 0
       });
     },
     
@@ -187,27 +206,31 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         jumpStartTime: currentTime
       });
       
-      // Check for nearby obstacles to classify
-      const { obstacles, playerLane } = get();
+      // Check for nearby obstacles to classify (using relative position to player)
+      const { obstacles, playerLane, playerPosition } = get();
       const nearbyObstacle = obstacles.find(obs => 
         obs.lane === playerLane && 
-        obs.position.z >= -2 && 
-        obs.position.z <= 2
+        Math.abs(obs.position.z - playerPosition.z) <= 2
       );
       
       if (nearbyObstacle) {
+        const distance = Math.abs(nearbyObstacle.position.z - playerPosition.z);
+        console.log(`Found nearby obstacle at lane ${nearbyObstacle.lane}, distance: ${distance.toFixed(2)}`);
         get().classifyTrash(nearbyObstacle);
+      } else {
+        console.log(`No obstacles found in lane ${playerLane} at player position z=${playerPosition.z.toFixed(2)}`);
       }
     },
     
     spawnObstacle: () => {
-      const { nextObstacleId } = get();
+      const { nextObstacleId, playerPosition } = get();
       const trashTypes: TrashType[] = ['plastic', 'glass', 'organic', 'paper'];
       const randomType = trashTypes[Math.floor(Math.random() * trashTypes.length)];
       const randomLane = Math.floor(Math.random() * 4); // Now using 4 lanes
       
-      // Spawn obstacles within interaction range (z between -2 and 2)
-      const randomZ = (Math.random() - 0.5) * 4; // Between -2 and 2
+      // Spawn obstacles ahead of the running player (10-20 units ahead)
+      const spawnDistance = 10 + Math.random() * 10; // Between 10 and 20 units ahead
+      const obstacleZ = playerPosition.z + spawnDistance;
       
       const obstacle: TrashObstacle = {
         id: nextObstacleId,
@@ -215,7 +238,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         position: {
           x: LANE_POSITIONS[randomLane],
           y: 0.3,
-          z: randomZ
+          z: obstacleZ
         },
         lane: randomLane
       };
@@ -224,6 +247,29 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         obstacles: [...state.obstacles, obstacle],
         nextObstacleId: nextObstacleId + 1
       }));
+    },
+    
+    shouldSpawnObstacle: () => {
+      const { gameState, obstacles, distanceTraveled, lastSpawnDistance } = get();
+      
+      const maxObstacles = gameState === 'tutorial' ? MAX_OBSTACLES_TUTORIAL : MAX_OBSTACLES_PLAYING;
+      const spawnDistance = gameState === 'tutorial' ? SPAWN_DISTANCE_TUTORIAL : SPAWN_DISTANCE_PLAYING;
+      
+      // Check if we've reached max obstacles
+      if (obstacles.length >= maxObstacles) {
+        return false;
+      }
+      
+      // Check if enough distance has passed since last spawn
+      const distanceSinceLastSpawn = distanceTraveled - lastSpawnDistance;
+      
+      if (distanceSinceLastSpawn >= spawnDistance) {
+        // Update last spawn distance and spawn obstacle
+        set({ lastSpawnDistance: distanceTraveled });
+        return true;
+      }
+      
+      return false;
     },
     
     removeObstacle: (id: number) => {
@@ -235,63 +281,90 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     updateGame: (delta: number) => {
       const state = get();
       
+      // Move player forward continuously
+      const forwardMovement = state.runningSpeed * delta;
+      const newDistanceTraveled = state.distanceTraveled + forwardMovement;
+      const newPlayerZ = state.playerPosition.z + forwardMovement;
+      
       // Update jump animation
+      let newPlayerY = state.playerPosition.y;
+      let newIsJumping = state.isJumping;
+      
       if (state.isJumping) {
         const currentTime = Date.now() / 1000;
         const jumpProgress = (currentTime - state.jumpStartTime) / JUMP_DURATION;
         
         if (jumpProgress >= 1) {
           // Landing
-          set({
-            isJumping: false,
-            playerPosition: {
-              ...state.playerPosition,
-              y: 0.5
-            }
-          });
+          newPlayerY = 0.5;
+          newIsJumping = false;
         } else {
           // Jump arc (parabolic)
-          const height = 0.5 + JUMP_HEIGHT * Math.sin(jumpProgress * Math.PI);
-          set({
-            playerPosition: {
-              ...state.playerPosition,
-              y: height
-            }
-          });
+          newPlayerY = 0.5 + JUMP_HEIGHT * Math.sin(jumpProgress * Math.PI);
         }
       }
       
+      // Prepare state updates to batch
+      let newLives = state.lives;
+      let newCombo = state.combo;
+      let newObstacles = state.obstacles;
+      const newRunningSpeed = Math.min(state.runningSpeed + (delta * 0.2), 12);
+      
       // Check for collisions with obstacles (if not jumping)
-      if (!state.isJumping) {
+      if (!newIsJumping) {
         const playerObstacle = state.obstacles.find(obs =>
           obs.lane === state.playerLane &&
-          obs.position.z >= -1 &&
-          obs.position.z <= 1
+          obs.position.z >= newPlayerZ - 1 &&
+          obs.position.z <= newPlayerZ + 1
         );
         
         if (playerObstacle) {
           // Hit obstacle - lose life
           console.log("Hit obstacle, losing life");
-          const newLives = state.lives - 1;
+          newLives = state.lives - 1;
+          newCombo = 1; // Reset combo on hit
           
-          get().removeObstacle(playerObstacle.id);
+          // Remove the hit obstacle
+          newObstacles = state.obstacles.filter(obs => obs.id !== playerObstacle.id);
           
           if (newLives <= 0) {
-            get().endGame();
-          } else {
-            set({ 
+            // Batch the final update before ending game
+            set({
+              distanceTraveled: newDistanceTraveled,
+              playerPosition: {
+                x: LANE_POSITIONS[state.playerLane],
+                y: newPlayerY,
+                z: newPlayerZ
+              },
+              isJumping: newIsJumping,
               lives: newLives,
-              combo: 1 // Reset combo on hit
+              combo: newCombo,
+              obstacles: newObstacles,
+              runningSpeed: newRunningSpeed
             });
+            get().endGame();
+            return;
           }
         }
       }
       
-      // Increase game speed over time
-      const speedIncrease = delta * 0.1;
-      set((state) => ({
-        gameSpeed: Math.min(state.gameSpeed + speedIncrease, 15)
-      }));
+      // Clean up obstacles that are behind the player
+      newObstacles = newObstacles.filter(obs => obs.position.z > newPlayerZ - 5);
+      
+      // Batch all state updates into single set() call
+      set({
+        distanceTraveled: newDistanceTraveled,
+        playerPosition: {
+          x: LANE_POSITIONS[state.playerLane],
+          y: newPlayerY,
+          z: newPlayerZ
+        },
+        isJumping: newIsJumping,
+        lives: newLives,
+        combo: newCombo,
+        obstacles: newObstacles,
+        runningSpeed: newRunningSpeed
+      });
     },
     
     classifyTrash: (obstacle: TrashObstacle) => {

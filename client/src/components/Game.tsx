@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
 import Player from "./Player";
 import TrashObstacle from "./TrashObstacle";
@@ -7,30 +7,45 @@ import Environment from "./Environment";
 import Lights from "./Lights";
 
 export default function Game() {
+  const { camera } = useThree();
   const { 
     obstacles, 
     gameState, 
     gameSpeed, 
     updateGame, 
-    spawnObstacle 
+    spawnObstacle,
+    shouldSpawnObstacle,
+    playerPosition
   } = useRecyclingGame();
 
   useFrame((state, delta) => {
-    if (gameState === 'playing') {
+    // Update game logic
+    if (gameState === 'playing' || gameState === 'tutorial') {
       updateGame(delta);
       
-      // Spawn fewer obstacles since they're static (reduce spawn rate significantly)
-      if (obstacles.length < 15 && Math.random() < 0.002) { // Limit to 15 obstacles max
+      // Distance-based spawning for consistent obstacle placement
+      if (shouldSpawnObstacle()) {
         spawnObstacle();
       }
-    } else if (gameState === 'tutorial') {
-      // Tutorial mode - spawn specific obstacles for learning
-      updateGame(delta);
+    }
+    
+    // Camera following logic
+    if ((gameState === 'playing' || gameState === 'tutorial') && playerPosition) {
+      // Smooth camera following with third-person view
+      const targetCameraPosition = {
+        x: playerPosition.x, // Follow player's lane position
+        y: playerPosition.y + 4, // Camera above player
+        z: playerPosition.z - 6 // Camera behind player
+      };
       
-      // Spawn tutorial-specific obstacles less frequently and with limit
-      if (obstacles.length < 8 && Math.random() < 0.001) { // Limit to 8 obstacles in tutorial
-        spawnObstacle();
-      }
+      // Smooth camera movement
+      const lerpFactor = 1 - Math.pow(0.01, delta); // Smooth interpolation
+      camera.position.x += (targetCameraPosition.x - camera.position.x) * lerpFactor;
+      camera.position.y += (targetCameraPosition.y - camera.position.y) * lerpFactor;
+      camera.position.z += (targetCameraPosition.z - camera.position.z) * lerpFactor;
+      
+      // Camera looks at player position + slight forward offset
+      camera.lookAt(playerPosition.x, playerPosition.y + 1, playerPosition.z + 2);
     }
   });
 

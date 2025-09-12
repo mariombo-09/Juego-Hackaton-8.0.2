@@ -14,6 +14,11 @@ enum Controls {
 
 export default function Player() {
   const meshRef = useRef<THREE.Group>(null);
+  const leftLegRef = useRef<THREE.Mesh>(null);
+  const rightLegRef = useRef<THREE.Mesh>(null);
+  const leftArmRef = useRef<THREE.Mesh>(null);
+  const rightArmRef = useRef<THREE.Mesh>(null);
+  const runningAnimationRef = useRef({ time: 0 });
   const [subscribeKeys, getKeys] = useKeyboardControls<Controls>();
   const { 
     playerPosition, 
@@ -23,7 +28,8 @@ export default function Player() {
     gameState,
     playerLane,
     currentTutorialStep,
-    nextTutorialStep
+    nextTutorialStep,
+    runningSpeed
   } = useRecyclingGame();
 
   // Handle keyboard input
@@ -80,12 +86,40 @@ export default function Player() {
     };
   }, [subscribeKeys, setPlayerLane, jump, gameState, isJumping, playerLane]);
 
-  // Update player position
-  useFrame(() => {
+  // Update player position and running animation
+  useFrame((state, delta) => {
     if (meshRef.current) {
+      // Update position from game store
       meshRef.current.position.x = playerPosition.x;
       meshRef.current.position.y = playerPosition.y;
       meshRef.current.position.z = playerPosition.z;
+      
+      // Running animation when playing
+      if ((gameState === 'playing' || gameState === 'tutorial') && !isJumping) {
+        const animSpeed = runningSpeed * 1.5; // Animation speed based on running speed
+        runningAnimationRef.current.time += delta * animSpeed;
+        
+        // Leg movement animation (running cycle)
+        const legSwing = Math.sin(runningAnimationRef.current.time) * 0.3;
+        const armSwing = Math.sin(runningAnimationRef.current.time + Math.PI) * 0.2;
+        
+        if (leftLegRef.current) {
+          leftLegRef.current.rotation.x = legSwing;
+        }
+        if (rightLegRef.current) {
+          rightLegRef.current.rotation.x = -legSwing;
+        }
+        if (leftArmRef.current) {
+          leftArmRef.current.rotation.x = armSwing;
+        }
+        if (rightArmRef.current) {
+          rightArmRef.current.rotation.x = -armSwing;
+        }
+        
+        // Slight head bobbing
+        const headBob = Math.sin(runningAnimationRef.current.time * 2) * 0.02;
+        meshRef.current.position.y += headBob;
+      }
     }
   });
 
@@ -104,25 +138,25 @@ export default function Player() {
       </mesh>
       
       {/* Left Arm */}
-      <mesh position={[-0.3, 0.3, 0]} castShadow>
+      <mesh ref={leftArmRef} position={[-0.3, 0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.4, 8]} />
         <meshLambertMaterial color="#FFD8B5" />
       </mesh>
       
       {/* Right Arm */}
-      <mesh position={[0.3, 0.3, 0]} castShadow>
+      <mesh ref={rightArmRef} position={[0.3, 0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.4, 8]} />
         <meshLambertMaterial color="#FFD8B5" />
       </mesh>
       
       {/* Left Leg */}
-      <mesh position={[-0.12, -0.3, 0]} castShadow>
+      <mesh ref={leftLegRef} position={[-0.12, -0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.5, 8]} />
         <meshLambertMaterial color="#4ECDC4" />
       </mesh>
       
       {/* Right Leg */}
-      <mesh position={[0.12, -0.3, 0]} castShadow>
+      <mesh ref={rightLegRef} position={[0.12, -0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.5, 8]} />
         <meshLambertMaterial color="#4ECDC4" />
       </mesh>
