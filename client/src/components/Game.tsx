@@ -3,7 +3,7 @@ import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
 import Player from "./Player";
 import TrashObstacle from "./TrashObstacle";
 import RecyclingBins from "./RecyclingBins";
-import Environment from "./Environment";
+import InfiniteEnvironment from "./InfiniteEnvironment";
 import Lights from "./Lights";
 
 export default function Game() {
@@ -52,7 +52,7 @@ export default function Game() {
   return (
     <>
       <Lights />
-      <Environment />
+      <InfiniteEnvironment />
       
       {(gameState === 'playing' || gameState === 'tutorial') && (
         <>
