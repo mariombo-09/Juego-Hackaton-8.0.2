@@ -40,13 +40,38 @@ export default function Environment() {
         <meshLambertMaterial color="#CCCCCC" />
       </mesh>
 
-      {/* Lane markers */}
-      {[-1, 1].map((x, index) => (
+      {/* Lane delimiter lines for 4 lanes */}
+      {[-2, 0, 2].map((x, index) => (
         <mesh key={index} position={[x, -0.35, -15]} receiveShadow>
           <boxGeometry args={[0.1, 0.05, 60]} />
           <meshLambertMaterial color="#FFFFFF" />
         </mesh>
       ))}
+
+      {/* Game frame/border */}
+      {/* Top border */}
+      <mesh position={[0, -0.35, 15]} receiveShadow>
+        <boxGeometry args={[8, 0.05, 0.2]} />
+        <meshLambertMaterial color="#FFFFFF" />
+      </mesh>
+      
+      {/* Bottom border */}
+      <mesh position={[0, -0.35, -45]} receiveShadow>
+        <boxGeometry args={[8, 0.05, 0.2]} />
+        <meshLambertMaterial color="#FFFFFF" />
+      </mesh>
+      
+      {/* Left border */}
+      <mesh position={[-4, -0.35, -15]} receiveShadow>
+        <boxGeometry args={[0.2, 0.05, 60]} />
+        <meshLambertMaterial color="#FFFFFF" />
+      </mesh>
+      
+      {/* Right border */}
+      <mesh position={[4, -0.35, -15]} receiveShadow>
+        <boxGeometry args={[0.2, 0.05, 60]} />
+        <meshLambertMaterial color="#FFFFFF" />
+      </mesh>
 
       {/* Garbage trucks as background decoration */}
       {truckPositions.map((truck, index) => (
