@@ -7,6 +7,7 @@ interface RecyclingGameState {
   gameState: GameState;
   score: number;
   lives: number;
+  coins: number;
   gameSpeed: number;
   combo: number;
   
@@ -103,6 +104,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     gameState: 'menu',
     score: 0,
     lives: 3,
+    coins: 10,
     gameSpeed: 8,
     combo: 1,
     
@@ -131,6 +133,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         gameState: 'playing',
         score: 0,
         lives: 3,
+        coins: 10,
         obstacles: [],
         playerLane: 1,
         playerPosition: { x: 0, y: 0.5, z: 0 },
@@ -147,6 +150,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         gameState: 'tutorial',
         score: 0,
         lives: 3,
+        coins: 10,
         obstacles: [],
         playerLane: 1,
         playerPosition: { x: 0, y: 0.5, z: 0 },
@@ -167,6 +171,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         gameState: 'menu',
         score: 0,
         lives: 3,
+        coins: 10,
         obstacles: [],
         playerLane: 1,
         playerPosition: { x: 0, y: 0.5, z: 0 },
@@ -319,10 +324,11 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         );
         
         if (playerObstacle) {
-          // Hit obstacle - lose life
+          // Hit obstacle - lose life and coins
           console.log("Hit obstacle, losing life");
           newLives = state.lives - 1;
           newCombo = 1; // Reset combo on hit
+          const newCoins = Math.max(0, state.coins - 1); // Lose 1 coin, prevent negative
           
           // Remove the hit obstacle
           newObstacles = state.obstacles.filter(obs => obs.id !== playerObstacle.id);
@@ -338,6 +344,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
               },
               isJumping: newIsJumping,
               lives: newLives,
+              coins: newCoins,
               combo: newCombo,
               obstacles: newObstacles,
               runningSpeed: newRunningSpeed
@@ -345,6 +352,12 @@ export const useRecyclingGame = create<RecyclingGameState>()(
             get().endGame();
             return;
           }
+          
+          // Update state with coin penalty
+          set((prevState) => ({
+            ...prevState,
+            coins: newCoins
+          }));
         }
       }
       
@@ -390,15 +403,21 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       
       if (isCorrect) {
         const points = 10 * combo;
-        message = `¡Correcto! +${points} puntos`;
+        const coinReward = 10;
+        message = `¡Correcto! +${points} puntos, +${coinReward} monedas`;
         
         set((state) => ({
           score: state.score + points,
+          coins: state.coins + coinReward,
           combo: Math.min(state.combo + 1, 5) // Max combo of 5
         }));
       } else {
-        message = `¡Incorrecto! Era ${obstacle.trashType}`;
-        set({ combo: 1 }); // Reset combo
+        const coinPenalty = 1;
+        message = `¡Incorrecto! Era ${obstacle.trashType}, -${coinPenalty} moneda`;
+        set((state) => ({ 
+          combo: 1, // Reset combo
+          coins: Math.max(0, state.coins - coinPenalty) // Prevent negative coins
+        }));
       }
       
       // Remove the obstacle

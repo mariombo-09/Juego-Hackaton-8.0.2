@@ -4,6 +4,7 @@ export default function GameUI() {
   const { 
     score, 
     lives, 
+    coins,
     gameState, 
     startGame, 
     startTutorial,
@@ -116,7 +117,8 @@ export default function GameUI() {
       <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
         <div className="bg-white rounded-lg p-8 text-center shadow-lg">
           <h2 className="text-3xl font-bold text-red-600 mb-4">¡Juego Terminado!</h2>
-          <p className="text-xl mb-4">Puntuación Final: {score}</p>
+          <p className="text-xl mb-2">Puntuación Final: {score}</p>
+          <p className="text-xl mb-4">💰 Monedas: {coins}</p>
           <button
             onClick={restartGame}
             className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded mr-4"
@@ -134,6 +136,7 @@ export default function GameUI() {
       <div className="absolute top-4 left-4 bg-black bg-opacity-70 text-white p-4 rounded-lg z-10">
         <div className="text-xl font-bold mb-2">Puntuación: {score}</div>
         <div className="text-lg mb-2">Vidas: {'❤️'.repeat(lives)}</div>
+        <div className="text-lg mb-2">💰 Monedas: {coins}</div>
         {combo > 1 && (
           <div className="text-yellow-400 text-lg font-bold">
             ¡Combo x{combo}!
