@@ -128,7 +128,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     messageTimeout: null,
     
     startGame: () => {
-      console.log("Starting game");
       set({
         gameState: 'playing',
         score: 0,
@@ -145,7 +144,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     },
     
     startTutorial: () => {
-      console.log("Starting tutorial");
       set({
         gameState: 'tutorial',
         score: 0,
@@ -185,13 +183,11 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     },
     
     endGame: () => {
-      console.log("Game over");
       set({ gameState: 'gameOver' });
     },
     
     setPlayerLane: (lane: number) => {
       const clampedLane = Math.max(0, Math.min(3, lane));
-      console.log(`Setting player lane to ${clampedLane}`);
       
       set((state) => ({
         playerLane: clampedLane,
@@ -204,7 +200,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     
     jump: () => {
       const currentTime = Date.now() / 1000;
-      console.log("Player jumping");
       
       set({
         isJumping: true,
@@ -219,11 +214,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       );
       
       if (nearbyObstacle) {
-        const distance = Math.abs(nearbyObstacle.position.z - playerPosition.z);
-        console.log(`Found nearby obstacle at lane ${nearbyObstacle.lane}, distance: ${distance.toFixed(2)}`);
         get().classifyTrash(nearbyObstacle);
-      } else {
-        console.log(`No obstacles found in lane ${playerLane} at player position z=${playerPosition.z.toFixed(2)}`);
       }
     },
     
@@ -234,8 +225,23 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       const randomLane = Math.floor(Math.random() * 4); // Now using 4 lanes
       
       // Spawn obstacles ahead of the running player (10-20 units ahead)
-      const spawnDistance = 10 + Math.random() * 10; // Between 10 and 20 units ahead
-      const obstacleZ = playerPosition.z + spawnDistance;
+      let spawnDistance = 10 + Math.random() * 10; // Between 10 and 20 units ahead
+      let obstacleZ = playerPosition.z + spawnDistance;
+      
+      // Prevent spawning too close to container positions (every 40 units)
+      const CONTAINER_INTERVAL = 40;
+      const CONTAINER_BUFFER = 5; // Don't spawn within 5 units of containers
+      
+      // Find if obstacleZ is too close to any container position
+      const nearestContainerStation = Math.round(obstacleZ / CONTAINER_INTERVAL) * CONTAINER_INTERVAL;
+      const distanceToNearestContainer = Math.abs(obstacleZ - nearestContainerStation);
+      
+      // If too close to a container, adjust the position
+      if (distanceToNearestContainer < CONTAINER_BUFFER) {
+        // Move obstacle to midpoint between container stations
+        const midpoint = nearestContainerStation + (CONTAINER_INTERVAL / 2);
+        obstacleZ = midpoint;
+      }
       
       const obstacle: TrashObstacle = {
         id: nextObstacleId,
@@ -325,7 +331,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         
         if (playerObstacle) {
           // Hit obstacle - lose life and coins
-          console.log("Hit obstacle, losing life");
           newLives = state.lives - 1;
           newCombo = 1; // Reset combo on hit
           const newCoins = Math.max(0, state.coins - 1); // Lose 1 coin, prevent negative
@@ -435,8 +440,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         classificationMessage: message,
         messageTimeout: timeout
       });
-      
-      console.log(`Classification: ${message}`);
     },
     
     nextTutorialStep: () => {
