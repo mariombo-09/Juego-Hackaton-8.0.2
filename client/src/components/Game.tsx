@@ -1,20 +1,16 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
 import Player from "./Player";
-import TrashObstacle from "./TrashObstacle";
 import RecyclingBins from "./RecyclingBins";
 import InfiniteEnvironment from "./InfiniteEnvironment";
 import Lights from "./Lights";
+import WasteCard from "./WasteCard";
 
 export default function Game() {
   const { camera } = useThree();
   const { 
-    obstacles, 
     gameState, 
-    gameSpeed, 
     updateGame, 
-    spawnObstacle,
-    shouldSpawnObstacle,
     playerPosition
   } = useRecyclingGame();
 
@@ -22,11 +18,6 @@ export default function Game() {
     // Update game logic
     if (gameState === 'playing' || gameState === 'tutorial') {
       updateGame(delta);
-      
-      // Distance-based spawning for consistent obstacle placement
-      if (shouldSpawnObstacle()) {
-        spawnObstacle();
-      }
     }
     
     // Camera following logic
@@ -58,10 +49,7 @@ export default function Game() {
         <>
           <Player />
           <RecyclingBins />
-          
-          {obstacles.map((obstacle) => (
-            <TrashObstacle key={obstacle.id} obstacle={obstacle} />
-          ))}
+          <WasteCard />
         </>
       )}
     </>

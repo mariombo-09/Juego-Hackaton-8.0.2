@@ -13,7 +13,9 @@ export default function GameUI() {
     combo,
     currentTutorialStep,
     nextTutorialStep,
-    completeTutorial 
+    completeTutorial,
+    revivePlayer,
+    canRevive
   } = useRecyclingGame();
 
   if (gameState === 'menu') {
@@ -115,16 +117,34 @@ export default function GameUI() {
   if (gameState === 'gameOver') {
     return (
       <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
-        <div className="bg-white rounded-lg p-8 text-center shadow-lg">
+        <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
           <h2 className="text-3xl font-bold text-red-600 mb-4">¡Juego Terminado!</h2>
           <p className="text-xl mb-2">Puntuación Final: {score}</p>
           <p className="text-xl mb-4">💰 Monedas: {coins}</p>
-          <button
-            onClick={restartGame}
-            className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded mr-4"
-          >
-            Jugar de Nuevo
-          </button>
+          
+          <div className="space-y-3">
+            {canRevive() && (
+              <button
+                onClick={revivePlayer}
+                className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-lg w-full"
+              >
+                💖 Revivir (50 monedas)
+              </button>
+            )}
+            
+            <button
+              onClick={restartGame}
+              className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded w-full"
+            >
+              🔄 Jugar de Nuevo
+            </button>
+          </div>
+          
+          {!canRevive() && (
+            <p className="text-sm text-gray-600 mt-3">
+              Necesitas al menos 50 monedas para revivir
+            </p>
+          )}
         </div>
       </div>
     );

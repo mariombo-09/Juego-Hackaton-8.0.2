@@ -30,9 +30,9 @@ const CONTAINER_CONFIGS = {
     lane: 2
   },
   plastic: { 
-    color: '#F57C00', // Dark orange/yellow
+    color: '#FFD700', // Yellow
     metalColor: '#666666',
-    labelColor: '#FFFFFF',
+    labelColor: '#000000',
     type: 'plastic',
     lane: 3
   }

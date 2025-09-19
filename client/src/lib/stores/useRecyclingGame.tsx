@@ -1,6 +1,28 @@
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { TrashObstacle, GameState, TrashType, Vector3, TutorialStep } from "../../types/game";
+import { WasteItem, getRandomWasteItem } from "../../data/wasteItems";
+
+// localStorage functions for coin persistence
+const COINS_STORAGE_KEY = 'ecorunner_coins';
+
+function saveCoinsToStorage(coins: number) {
+  try {
+    localStorage.setItem(COINS_STORAGE_KEY, coins.toString());
+  } catch (error) {
+    console.warn('Failed to save coins to localStorage:', error);
+  }
+}
+
+function loadCoinsFromStorage(): number {
+  try {
+    const saved = localStorage.getItem(COINS_STORAGE_KEY);
+    return saved ? parseInt(saved, 10) || 10 : 10; // Default to 10 coins
+  } catch (error) {
+    console.warn('Failed to load coins from localStorage:', error);
+    return 10;
+  }
+}
 
 interface RecyclingGameState {
   // Game state
@@ -28,6 +50,7 @@ interface RecyclingGameState {
   // Game objects
   obstacles: TrashObstacle[];
   nextObstacleId: number;
+  currentWasteItem: WasteItem | null;
   
   // UI feedback
   classificationMessage: string | null;
@@ -47,6 +70,10 @@ interface RecyclingGameState {
   classifyTrash: (obstacle: TrashObstacle) => void;
   nextTutorialStep: () => void;
   completeTutorial: () => void;
+  generateNewWasteItem: () => void;
+  classifyCurrentWaste: () => void;
+  revivePlayer: () => void;
+  canRevive: () => boolean;
 }
 
 const LANE_POSITIONS = [-3, -1, 1, 3]; // x positions for 4 lanes: glass, organic, paper, plastic
@@ -104,7 +131,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     gameState: 'menu',
     score: 0,
     lives: 3,
-    coins: 10,
+    coins: loadCoinsFromStorage(),
     gameSpeed: 8,
     combo: 1,
     
@@ -123,32 +150,36 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     
     obstacles: [],
     nextObstacleId: 1,
+    currentWasteItem: null,
     
     classificationMessage: null,
     messageTimeout: null,
     
     startGame: () => {
+      const savedCoins = loadCoinsFromStorage();
       set({
         gameState: 'playing',
         score: 0,
         lives: 3,
-        coins: 10,
+        coins: savedCoins,
         obstacles: [],
         playerLane: 1,
         playerPosition: { x: 0, y: 0.5, z: 0 },
         isJumping: false,
         combo: 1,
         distanceTraveled: 0,
-        lastSpawnDistance: 0
+        lastSpawnDistance: 0,
+        currentWasteItem: getRandomWasteItem()
       });
     },
     
     startTutorial: () => {
+      const savedCoins = loadCoinsFromStorage();
       set({
         gameState: 'tutorial',
         score: 0,
         lives: 3,
-        coins: 10,
+        coins: savedCoins,
         obstacles: [],
         playerLane: 1,
         playerPosition: { x: 0, y: 0.5, z: 0 },
@@ -157,19 +188,21 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         distanceTraveled: 0,
         lastSpawnDistance: 0,
         tutorialStep: 0,
-        currentTutorialStep: TUTORIAL_STEPS[0]
+        currentTutorialStep: TUTORIAL_STEPS[0],
+        currentWasteItem: getRandomWasteItem()
       });
     },
     
     restartGame: () => {
       const { messageTimeout } = get();
       if (messageTimeout) clearTimeout(messageTimeout);
+      const savedCoins = loadCoinsFromStorage();
       
       set({
         gameState: 'menu',
         score: 0,
         lives: 3,
-        coins: 10,
+        coins: savedCoins,
         obstacles: [],
         playerLane: 1,
         playerPosition: { x: 0, y: 0.5, z: 0 },
@@ -178,7 +211,8 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         messageTimeout: null,
         combo: 1,
         distanceTraveled: 0,
-        lastSpawnDistance: 0
+        lastSpawnDistance: 0,
+        currentWasteItem: null
       });
     },
     
@@ -206,16 +240,8 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         jumpStartTime: currentTime
       });
       
-      // Check for nearby obstacles to classify (using relative position to player)
-      const { obstacles, playerLane, playerPosition } = get();
-      const nearbyObstacle = obstacles.find(obs => 
-        obs.lane === playerLane && 
-        Math.abs(obs.position.z - playerPosition.z) <= 2
-      );
-      
-      if (nearbyObstacle) {
-        get().classifyTrash(nearbyObstacle);
-      }
+      // Classify current waste item when jumping
+      get().classifyCurrentWaste();
     },
     
     spawnObstacle: () => {
@@ -321,48 +347,29 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       let newObstacles = state.obstacles;
       const newRunningSpeed = Math.min(state.runningSpeed + (delta * 0.2), 12);
       
-      // Check for collisions with obstacles (if not jumping)
+      // Auto-jump functionality: Check if player is approaching containers and should auto-jump
       if (!newIsJumping) {
-        const playerObstacle = state.obstacles.find(obs =>
-          obs.lane === state.playerLane &&
-          obs.position.z >= newPlayerZ - 1 &&
-          obs.position.z <= newPlayerZ + 1
-        );
+        // Container spawn interval is 40 units
+        const CONTAINER_INTERVAL = 40;
+        const AUTO_JUMP_DISTANCE = 3; // Auto-jump when 3 units away from containers
         
-        if (playerObstacle) {
-          // Hit obstacle - lose life and coins
-          newLives = state.lives - 1;
-          newCombo = 1; // Reset combo on hit
-          const newCoins = Math.max(0, state.coins - 1); // Lose 1 coin, prevent negative
+        // Find the next container station ahead
+        const nextContainerZ = Math.ceil(newPlayerZ / CONTAINER_INTERVAL) * CONTAINER_INTERVAL;
+        const distanceToContainer = nextContainerZ - newPlayerZ;
+        
+        // If player is close to containers and hasn't jumped, auto-jump
+        if (distanceToContainer <= AUTO_JUMP_DISTANCE && distanceToContainer > 0) {
+          // Trigger auto-jump
+          const currentTime = Date.now() / 1000;
+          newIsJumping = true;
           
-          // Remove the hit obstacle
-          newObstacles = state.obstacles.filter(obs => obs.id !== playerObstacle.id);
+          set({
+            isJumping: true,
+            jumpStartTime: currentTime
+          });
           
-          if (newLives <= 0) {
-            // Batch the final update before ending game
-            set({
-              distanceTraveled: newDistanceTraveled,
-              playerPosition: {
-                x: LANE_POSITIONS[state.playerLane],
-                y: newPlayerY,
-                z: newPlayerZ
-              },
-              isJumping: newIsJumping,
-              lives: newLives,
-              coins: newCoins,
-              combo: newCombo,
-              obstacles: newObstacles,
-              runningSpeed: newRunningSpeed
-            });
-            get().endGame();
-            return;
-          }
-          
-          // Update state with coin penalty
-          set((prevState) => ({
-            ...prevState,
-            coins: newCoins
-          }));
+          // Classify current waste item during auto-jump
+          get().classifyCurrentWaste();
         }
       }
       
@@ -473,6 +480,105 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         classificationMessage: '¡Tutorial completado! Ahora puedes jugar el juego completo.',
         messageTimeout: timeout
       });
+    },
+
+    generateNewWasteItem: () => {
+      const newWasteItem = getRandomWasteItem();
+      set({ currentWasteItem: newWasteItem });
+    },
+
+    classifyCurrentWaste: () => {
+      const { currentWasteItem, playerLane, combo } = get();
+      
+      if (!currentWasteItem) return;
+      
+      let isCorrect = false;
+      let message = "";
+      
+      // Determine correct classification based on player lane and waste type
+      switch (playerLane) {
+        case 0: // Lane 0 - Glass (green)
+          isCorrect = currentWasteItem.correctContainer === 'glass';
+          break;
+        case 1: // Lane 1 - Organic (brown)
+          isCorrect = currentWasteItem.correctContainer === 'organic';
+          break;
+        case 2: // Lane 2 - Paper (blue)
+          isCorrect = currentWasteItem.correctContainer === 'paper';
+          break;
+        case 3: // Lane 3 - Plastic (yellow)
+          isCorrect = currentWasteItem.correctContainer === 'plastic';
+          break;
+      }
+      
+      if (isCorrect) {
+        const points = 10 * combo;
+        const coinReward = 10;
+        message = `¡Correcto! ${currentWasteItem.name} va en ${currentWasteItem.correctContainer}. +${points} puntos, +${coinReward} monedas`;
+        
+        set((state) => {
+          const newCoins = state.coins + coinReward;
+          saveCoinsToStorage(newCoins);
+          return {
+            score: state.score + points,
+            coins: newCoins,
+            combo: Math.min(state.combo + 1, 5) // Max combo of 5
+          };
+        });
+      } else {
+        const lifePenalty = 1;
+        message = `¡Incorrecto! ${currentWasteItem.name} va en ${currentWasteItem.correctContainer}, no aquí. -${lifePenalty} vida`;
+        set((state) => ({ 
+          combo: 1, // Reset combo
+          lives: Math.max(0, state.lives - lifePenalty)
+        }));
+      }
+      
+      // Generate new waste item for next classification
+      get().generateNewWasteItem();
+      
+      // Show feedback message
+      const timeout = setTimeout(() => {
+        set({ classificationMessage: null, messageTimeout: null });
+      }, 2000);
+      
+      set({
+        classificationMessage: message,
+        messageTimeout: timeout
+      });
+      
+      // Check if game over
+      const { lives } = get();
+      if (lives <= 0) {
+        get().endGame();
+      }
+      
+      // Save coins to localStorage whenever they change
+      const { coins } = get();
+      saveCoinsToStorage(coins);
+    },
+
+    revivePlayer: () => {
+      const { coins } = get();
+      const REVIVAL_COST = 50;
+      
+      if (coins >= REVIVAL_COST) {
+        const newCoins = coins - REVIVAL_COST;
+        set({
+          gameState: 'playing',
+          lives: 3,
+          coins: newCoins,
+          currentWasteItem: getRandomWasteItem()
+        });
+        
+        // Save updated coins to localStorage
+        saveCoinsToStorage(newCoins);
+      }
+    },
+
+    canRevive: () => {
+      const { coins } = get();
+      return coins >= 50;
     }
   }))
 );
