@@ -72,7 +72,7 @@ export default function WasteCard({ className }: WasteCardProps) {
         {/* Instructions */}
         <div className="mt-4 p-3 bg-blue-50 rounded-lg">
           <p className="text-xs text-blue-800 text-center">
-            💡 Muévete al carril correcto y presiona <strong>ESPACIO</strong> para saltar y clasificar
+            💡 Muévete al carril correcto y presiona <span className="font-bold">ESPACIO</span> para saltar y clasificar
           </p>
         </div>
       </div>

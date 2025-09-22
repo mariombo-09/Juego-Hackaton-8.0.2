@@ -281,6 +281,7 @@ export default function InfiniteEnvironment() {
   const { playerPosition } = useRecyclingGame();
   const chunksRef = useRef<Map<number, TerrainChunk>>(new Map());
   const activeChunksRef = useRef<Set<number>>(new Set());
+  const lastLoggedChunkRef = useRef<number | null>(null);
   
   // Function to generate chunk if it doesn't exist
   const ensureChunk = (chunkId: number) => {
@@ -326,9 +327,10 @@ export default function InfiniteEnvironment() {
       chunksRef.current.delete(chunkId);
     });
     
-    // Debug logging every few seconds
-    if (Math.floor(playerPosition.z) % 30 === 0 && Math.floor(playerPosition.z) !== Math.floor(playerPosition.z + 1)) {
-      console.log(`Infinite Environment: Player at chunk ${playerChunkId}, active chunks: ${Array.from(newActiveChunks).join(', ')}, total chunks: ${chunksRef.current.size}`);
+    // Debug logging only when entering a new chunk (prevent spam)
+    if (playerChunkId !== lastLoggedChunkRef.current) {
+      console.log(`Infinite Environment: Player entered chunk ${playerChunkId}, active chunks: ${Array.from(newActiveChunks).join(', ')}, total chunks: ${chunksRef.current.size}`);
+      lastLoggedChunkRef.current = playerChunkId;
     }
     
     activeChunksRef.current = newActiveChunks;
