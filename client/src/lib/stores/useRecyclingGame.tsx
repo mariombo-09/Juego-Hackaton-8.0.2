@@ -560,7 +560,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
 
     revivePlayer: () => {
       const { coins } = get();
-      const REVIVAL_COST = 50;
+      const REVIVAL_COST = 150;
       
       if (coins >= REVIVAL_COST) {
         const newCoins = coins - REVIVAL_COST;
@@ -578,7 +578,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
 
     canRevive: () => {
       const { coins } = get();
-      return coins >= 50;
+      return coins >= 150;
     }
   }))
 );
