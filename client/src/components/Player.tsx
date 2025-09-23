@@ -68,12 +68,25 @@ export default function Player() {
       (state) => state.jump,
       (pressed) => {
         if (pressed && (gameState === 'playing' || gameState === 'tutorial') && !isJumping) {
-          console.log("Jump key pressed");
-          jump();
+          // Check if player is near containers before allowing jump
+          const CONTAINER_INTERVAL = 40;
+          const JUMP_ALLOWED_DISTANCE = 8; // Allow jumping when 8 units away from containers
           
-          // Tutorial progression
-          if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'jump') {
-            setTimeout(() => nextTutorialStep(), 800);
+          // Find the next container station ahead
+          const nextContainerZ = Math.ceil(playerPosition.z / CONTAINER_INTERVAL) * CONTAINER_INTERVAL;
+          const distanceToContainer = nextContainerZ - playerPosition.z;
+          
+          // Only allow jump if near containers
+          if (distanceToContainer <= JUMP_ALLOWED_DISTANCE && distanceToContainer > 0) {
+            console.log("Jump key pressed - near containers");
+            jump();
+            
+            // Tutorial progression
+            if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'jump') {
+              setTimeout(() => nextTutorialStep(), 800);
+            }
+          } else {
+            console.log("Jump not allowed - not near containers");
           }
         }
       }
