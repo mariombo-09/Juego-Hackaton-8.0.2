@@ -4,6 +4,7 @@ import { KeyboardControls } from "@react-three/drei";
 import { useRecyclingGame } from "./lib/stores/useRecyclingGame";
 import Game from "./components/Game";
 import GameUI from "./components/GameUI";
+import WasteCard from "./components/WasteCard";
 import SoundManager from "./components/SoundManager";
 import "@fontsource/inter";
 
@@ -98,6 +99,7 @@ function App() {
             </Suspense>
           </Canvas>
           
+          <WasteCard />
           <GameUI />
           <SoundManager />
         </KeyboardControls>
@@ -125,6 +127,7 @@ function App() {
               </div>
             </div>
           </div>
+          <WasteCard />
           <GameUI />
           <SoundManager />
         </KeyboardControls>

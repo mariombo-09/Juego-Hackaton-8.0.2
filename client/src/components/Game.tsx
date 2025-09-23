@@ -4,7 +4,6 @@ import Player from "./Player";
 import RecyclingBins from "./RecyclingBins";
 import InfiniteEnvironment from "./InfiniteEnvironment";
 import Lights from "./Lights";
-import WasteCard from "./WasteCard";
 
 export default function Game() {
   const { camera } = useThree();
@@ -49,7 +48,6 @@ export default function Game() {
         <>
           <Player />
           <RecyclingBins />
-          <WasteCard />
         </>
       )}
     </>
