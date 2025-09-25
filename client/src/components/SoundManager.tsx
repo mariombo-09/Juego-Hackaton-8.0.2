@@ -18,16 +18,16 @@ export default function SoundManager() {
     // Configure background music
     if (backgroundMusicRef.current) {
       backgroundMusicRef.current.loop = true;
-      backgroundMusicRef.current.volume = 0.3;
+      backgroundMusicRef.current.volume = 1.0;
     }
 
     // Configure sound effects
     if (hitSoundRef.current) {
-      hitSoundRef.current.volume = 0.5;
+      hitSoundRef.current.volume = 1.0;
     }
     
     if (successSoundRef.current) {
-      successSoundRef.current.volume = 0.4;
+      successSoundRef.current.volume = 1.0;
     }
 
     return () => {

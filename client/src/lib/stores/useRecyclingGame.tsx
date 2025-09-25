@@ -5,6 +5,7 @@ import { WasteItem, getRandomWasteItem } from "../../data/wasteItems";
 
 // localStorage functions for coin persistence
 const COINS_STORAGE_KEY = 'ecorunner_coins';
+const HIGH_SCORE_STORAGE_KEY = 'ecorunner_highscore';
 
 function saveCoinsToStorage(coins: number) {
   try {
@@ -24,12 +25,31 @@ function loadCoinsFromStorage(): number {
   }
 }
 
+function saveHighScoreToStorage(highScore: number) {
+  try {
+    localStorage.setItem(HIGH_SCORE_STORAGE_KEY, highScore.toString());
+  } catch (error) {
+    console.warn('Failed to save high score to localStorage:', error);
+  }
+}
+
+function loadHighScoreFromStorage(): number {
+  try {
+    const saved = localStorage.getItem(HIGH_SCORE_STORAGE_KEY);
+    return saved ? parseInt(saved, 10) || 0 : 0; // Default to 0 high score
+  } catch (error) {
+    console.warn('Failed to load high score from localStorage:', error);
+    return 0;
+  }
+}
+
 interface RecyclingGameState {
   // Game state
   gameState: GameState;
   score: number;
   lives: number;
   coins: number;
+  highScore: number;
   gameSpeed: number;
   combo: number;
   
@@ -132,6 +152,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     score: 0,
     lives: 3,
     coins: loadCoinsFromStorage(),
+    highScore: loadHighScoreFromStorage(),
     gameSpeed: 8,
     combo: 1,
     
@@ -560,7 +581,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
 
     revivePlayer: () => {
       const { coins } = get();
-      const REVIVAL_COST = 150;
+      const REVIVAL_COST = 250;
       
       if (coins >= REVIVAL_COST) {
         const newCoins = coins - REVIVAL_COST;
@@ -578,7 +599,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
 
     canRevive: () => {
       const { coins } = get();
-      return coins >= 150;
+      return coins >= 250;
     }
   }))
 );

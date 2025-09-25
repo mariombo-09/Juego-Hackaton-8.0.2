@@ -34,8 +34,8 @@ enum Controls {
 }
 
 const controls = [
-  { name: Controls.left, keys: ["KeyD", "ArrowLeft"] },
-  { name: Controls.right, keys: ["KeyA", "ArrowRight"] },
+  { name: Controls.left, keys: ["KeyA", "ArrowLeft"] },
+  { name: Controls.right, keys: ["KeyD", "ArrowRight"] },
   { name: Controls.jump, keys: ["Space"] },
   { name: Controls.restart, keys: ["KeyR"] }
 ];

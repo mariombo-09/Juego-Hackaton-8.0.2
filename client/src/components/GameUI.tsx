@@ -120,6 +120,7 @@ export default function GameUI() {
         <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
           <h2 className="text-3xl font-bold text-red-600 mb-4">¡Juego Terminado!</h2>
           <p className="text-xl mb-2">Puntuación Final: {score}</p>
+          <p className="text-lg mb-2">🏆 Récord: {highScore}</p>
           <p className="text-xl mb-4">💰 Monedas: {coins}</p>
           
           <div className="space-y-3">
@@ -128,7 +129,7 @@ export default function GameUI() {
                 onClick={revivePlayer}
                 className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-lg w-full"
               >
-                💖 Revivir (50 monedas)
+                💖 Revivir (250 monedas)
               </button>
             )}
             
@@ -142,7 +143,7 @@ export default function GameUI() {
           
           {!canRevive() && (
             <p className="text-sm text-gray-600 mt-3">
-              Necesitas al menos 50 monedas para revivir
+              Necesitas al menos 250 monedas para revivir
             </p>
           )}
         </div>
