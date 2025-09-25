@@ -130,7 +130,7 @@ export default function GameUI() {
                 onClick={revivePlayer}
                 className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-lg w-full"
               >
-                💖 Revivir (250 monedas)
+                💖 Revivir (150 monedas)
               </button>
             )}
             
@@ -144,7 +144,7 @@ export default function GameUI() {
           
           {!canRevive() && (
             <p className="text-sm text-gray-600 mt-3">
-              Necesitas al menos 250 monedas para revivir
+              Necesitas al menos 150 monedas para revivir
             </p>
           )}
         </div>
