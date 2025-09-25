@@ -238,7 +238,19 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     },
     
     endGame: () => {
-      set({ gameState: 'gameOver' });
+      const { score, highScore } = get();
+      let newHighScore = highScore;
+      
+      // Update high score if current score is higher
+      if (score > highScore) {
+        newHighScore = score;
+        saveHighScoreToStorage(newHighScore);
+      }
+      
+      set({ 
+        gameState: 'gameOver',
+        highScore: newHighScore
+      });
     },
     
     setPlayerLane: (lane: number) => {

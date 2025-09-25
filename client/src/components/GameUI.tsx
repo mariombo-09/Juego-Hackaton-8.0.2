@@ -15,7 +15,8 @@ export default function GameUI() {
     nextTutorialStep,
     completeTutorial,
     revivePlayer,
-    canRevive
+    canRevive,
+    highScore
   } = useRecyclingGame();
 
   if (gameState === 'menu') {
@@ -156,6 +157,7 @@ export default function GameUI() {
       {/* HUD */}
       <div className="absolute top-4 left-4 bg-black bg-opacity-70 text-white p-4 rounded-lg z-10">
         <div className="text-xl font-bold mb-2">Puntuación: {score}</div>
+        <div className="text-lg mb-2">🏆 Récord: {highScore}</div>
         <div className="text-lg mb-2">Vidas: {'❤️'.repeat(lives)}</div>
         <div className="text-lg mb-2">💰 Monedas: {coins}</div>
         {combo > 1 && (
