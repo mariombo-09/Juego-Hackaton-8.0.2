@@ -406,6 +406,45 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         }
       }
       
+      // Check for collisions with obstacles
+      if (!newIsJumping) {
+        for (const obstacle of newObstacles) {
+          // Check if player is close enough to the obstacle for collision
+          const horizontalDistance = Math.abs(obstacle.position.x - LANE_POSITIONS[state.playerLane]);
+          const verticalDistance = Math.abs(obstacle.position.z - newPlayerZ);
+          
+          // Collision detected: same lane and close in distance
+          if (horizontalDistance < 0.5 && verticalDistance < 1.0) {
+            // Player collided with obstacle without jumping/classifying - lose a life
+            newLives = Math.max(0, newLives - 1);
+            newCombo = 1; // Reset combo
+            
+            // Remove the obstacle
+            newObstacles = newObstacles.filter(obs => obs.id !== obstacle.id);
+            
+            // Show collision message
+            const { messageTimeout } = get();
+            if (messageTimeout) clearTimeout(messageTimeout);
+            
+            const timeout = setTimeout(() => {
+              set({ classificationMessage: null, messageTimeout: null });
+            }, 2000);
+            
+            set({
+              classificationMessage: '¡Chocaste con la basura! -1 vida',
+              messageTimeout: timeout
+            });
+            
+            // Check if game over
+            if (newLives <= 0) {
+              setTimeout(() => get().endGame(), 100); // Small delay to show message
+            }
+            
+            break; // Only handle one collision per frame
+          }
+        }
+      }
+      
       // Clean up obstacles that are behind the player
       newObstacles = newObstacles.filter(obs => obs.position.z > newPlayerZ - 5);
       
@@ -457,11 +496,11 @@ export const useRecyclingGame = create<RecyclingGameState>()(
           combo: Math.min(state.combo + 1, 5) // Max combo of 5
         }));
       } else {
-        const coinPenalty = 1;
-        message = `¡Incorrecto! Era ${obstacle.trashType}, -${coinPenalty} moneda`;
+        const lifePenalty = 1;
+        message = `¡Incorrecto! Era ${obstacle.trashType}, -${lifePenalty} vida`;
         set((state) => ({ 
           combo: 1, // Reset combo
-          coins: Math.max(0, state.coins - coinPenalty) // Prevent negative coins
+          lives: Math.max(0, state.lives - lifePenalty)
         }));
       }
       
@@ -480,6 +519,14 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         classificationMessage: message,
         messageTimeout: timeout
       });
+      
+      // Check if game over after losing a life
+      if (!isCorrect) {
+        const { lives } = get();
+        if (lives <= 0) {
+          get().endGame();
+        }
+      }
     },
     
     nextTutorialStep: () => {
