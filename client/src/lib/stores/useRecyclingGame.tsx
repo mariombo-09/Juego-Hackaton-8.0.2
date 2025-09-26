@@ -498,10 +498,20 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       } else {
         const lifePenalty = 1;
         message = `¡Incorrecto! Era ${obstacle.trashType}, -${lifePenalty} vida`;
-        set((state) => ({ 
-          combo: 1, // Reset combo
-          lives: Math.max(0, state.lives - lifePenalty)
-        }));
+        
+        let newLives = 0;
+        set((state) => {
+          newLives = Math.max(0, state.lives - lifePenalty);
+          return {
+            combo: 1, // Reset combo
+            lives: newLives
+          };
+        });
+        
+        // Check if game over immediately after setting new lives
+        if (newLives <= 0) {
+          setTimeout(() => get().endGame(), 100);
+        }
       }
       
       // Remove the obstacle
@@ -519,14 +529,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         classificationMessage: message,
         messageTimeout: timeout
       });
-      
-      // Check if game over after losing a life
-      if (!isCorrect) {
-        const { lives } = get();
-        if (lives <= 0) {
-          get().endGame();
-        }
-      }
     },
     
     nextTutorialStep: () => {
@@ -608,10 +610,20 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       } else {
         const lifePenalty = 1;
         message = `¡Incorrecto! ${currentWasteItem.name} va en ${currentWasteItem.correctContainer}, no aquí. -${lifePenalty} vida`;
-        set((state) => ({ 
-          combo: 1, // Reset combo
-          lives: Math.max(0, state.lives - lifePenalty)
-        }));
+        
+        let newLives = 0;
+        set((state) => {
+          newLives = Math.max(0, state.lives - lifePenalty);
+          return {
+            combo: 1, // Reset combo
+            lives: newLives
+          };
+        });
+        
+        // Check if game over immediately after setting new lives
+        if (newLives <= 0) {
+          setTimeout(() => get().endGame(), 100);
+        }
       }
       
       // Generate new waste item for next classification
@@ -626,12 +638,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         classificationMessage: message,
         messageTimeout: timeout
       });
-      
-      // Check if game over
-      const { lives } = get();
-      if (lives <= 0) {
-        get().endGame();
-      }
       
       // Save coins to localStorage whenever they change
       const { coins } = get();
