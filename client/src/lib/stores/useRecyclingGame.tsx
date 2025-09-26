@@ -169,7 +169,6 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     distanceTraveled: 0,
     lastSpawnDistance: 0,
     
-    obstacles: [],
     nextObstacleId: 1,
     currentWasteItem: null,
     
@@ -401,8 +400,8 @@ export const useRecyclingGame = create<RecyclingGameState>()(
             jumpStartTime: currentTime
           });
           
-          // Classify current waste item during auto-jump
-          get().classifyCurrentWaste();
+          // Classify current waste item during auto-jump - this will handle lives separately
+          setTimeout(() => get().classifyCurrentWaste(), 10);
         }
       }
       
@@ -449,7 +448,8 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       newObstacles = newObstacles.filter(obs => obs.position.z > newPlayerZ - 5);
       
       // Batch all state updates into single set() call
-      set({
+      // Note: lives are updated separately by classifyCurrentWaste, so we only update if there was a collision
+      const updateObject: any = {
         distanceTraveled: newDistanceTraveled,
         playerPosition: {
           x: LANE_POSITIONS[state.playerLane],
@@ -457,11 +457,17 @@ export const useRecyclingGame = create<RecyclingGameState>()(
           z: newPlayerZ
         },
         isJumping: newIsJumping,
-        lives: newLives,
         combo: newCombo,
         obstacles: newObstacles,
         runningSpeed: newRunningSpeed
-      });
+      };
+      
+      // Only update lives if they changed due to collision (not classification)
+      if (newLives !== state.lives) {
+        updateObject.lives = newLives;
+      }
+      
+      set(updateObject);
     },
     
     classifyTrash: (obstacle: TrashObstacle) => {
