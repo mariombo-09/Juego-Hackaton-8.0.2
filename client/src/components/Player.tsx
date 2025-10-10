@@ -4,6 +4,7 @@ import { useKeyboardControls } from "@react-three/drei";
 import { Mesh, BoxGeometry, MeshLambertMaterial } from "three";
 import * as THREE from "three";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
+import { usePlayerSkins } from "../lib/stores/usePlayerSkins";
 
 enum Controls {
   left = 'left',
@@ -31,6 +32,10 @@ export default function Player() {
     nextTutorialStep,
     runningSpeed
   } = useRecyclingGame();
+  
+  // Get current skin colors
+  const { getCurrentSkin } = usePlayerSkins();
+  const currentSkin = getCurrentSkin();
 
   // Handle keyboard input
   useEffect(() => {
@@ -141,55 +146,70 @@ export default function Player() {
       {/* Head */}
       <mesh position={[0, 0.8, 0]} castShadow>
         <sphereGeometry args={[0.2, 16, 16]} />
-        <meshLambertMaterial color="#FFD8B5" />
+        <meshLambertMaterial color={currentSkin.colors.head} />
       </mesh>
       
       {/* Body */}
       <mesh position={[0, 0.2, 0]} castShadow>
         <boxGeometry args={[0.4, 0.6, 0.3]} />
-        <meshLambertMaterial color="#FF6B6B" />
+        <meshLambertMaterial color={currentSkin.colors.body} />
       </mesh>
       
       {/* Left Arm */}
       <mesh ref={leftArmRef} position={[-0.3, 0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.4, 8]} />
-        <meshLambertMaterial color="#FFD8B5" />
+        <meshLambertMaterial color={currentSkin.colors.arms} />
       </mesh>
       
       {/* Right Arm */}
       <mesh ref={rightArmRef} position={[0.3, 0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.4, 8]} />
-        <meshLambertMaterial color="#FFD8B5" />
+        <meshLambertMaterial color={currentSkin.colors.arms} />
       </mesh>
       
       {/* Left Leg */}
       <mesh ref={leftLegRef} position={[-0.12, -0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.5, 8]} />
-        <meshLambertMaterial color="#4ECDC4" />
+        <meshLambertMaterial color={currentSkin.colors.legs} />
       </mesh>
       
       {/* Right Leg */}
       <mesh ref={rightLegRef} position={[0.12, -0.3, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.08, 0.5, 8]} />
-        <meshLambertMaterial color="#4ECDC4" />
+        <meshLambertMaterial color={currentSkin.colors.legs} />
       </mesh>
       
       {/* Eyes */}
       <mesh position={[-0.08, 0.85, 0.18]} castShadow>
         <sphereGeometry args={[0.03, 8, 8]} />
-        <meshLambertMaterial color="#000000" />
+        <meshLambertMaterial color={currentSkin.colors.eyes} />
       </mesh>
       
       <mesh position={[0.08, 0.85, 0.18]} castShadow>
         <sphereGeometry args={[0.03, 8, 8]} />
-        <meshLambertMaterial color="#000000" />
+        <meshLambertMaterial color={currentSkin.colors.eyes} />
       </mesh>
       
       {/* Hair */}
       <mesh position={[0, 0.95, 0]} castShadow>
         <boxGeometry args={[0.3, 0.15, 0.3]} />
-        <meshLambertMaterial color="#8B4513" />
+        <meshLambertMaterial color={currentSkin.colors.hair} />
       </mesh>
+      
+      {/* Hat (only for special skins) */}
+      {currentSkin.hasHat && (
+        <mesh position={[0, 1.05, 0]} castShadow>
+          <cylinderGeometry args={[0.25, 0.25, 0.1, 16]} />
+          <meshLambertMaterial color={currentSkin.hatColor || '#000000'} />
+        </mesh>
+      )}
+      
+      {currentSkin.hasHat && (
+        <mesh position={[0, 1.15, 0.05]} castShadow>
+          <sphereGeometry args={[0.15, 16, 16]} />
+          <meshLambertMaterial color={currentSkin.hatColor || '#000000'} />
+        </mesh>
+      )}
     </group>
   );
 }
