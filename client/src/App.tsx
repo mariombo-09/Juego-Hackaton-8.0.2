@@ -6,6 +6,8 @@ import Game from "./components/Game";
 import GameUI from "./components/GameUI";
 import WasteCard from "./components/WasteCard";
 import SoundManager from "./components/SoundManager";
+import Shop from "./components/Shop";
+import PauseButton from "./components/PauseButton";
 import "@fontsource/inter";
 
 // WebGL detection utility
@@ -102,6 +104,8 @@ function App() {
           <WasteCard />
           <GameUI />
           <SoundManager />
+          <Shop />
+          <PauseButton />
         </KeyboardControls>
       )}
       
@@ -130,6 +134,8 @@ function App() {
           <WasteCard />
           <GameUI />
           <SoundManager />
+          <Shop />
+          <PauseButton />
         </KeyboardControls>
       )}
     </div>

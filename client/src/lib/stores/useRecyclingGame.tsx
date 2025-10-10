@@ -169,6 +169,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     distanceTraveled: 0,
     lastSpawnDistance: 0,
     
+    obstacles: [],
     nextObstacleId: 1,
     currentWasteItem: null,
     
