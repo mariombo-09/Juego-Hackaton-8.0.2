@@ -1,4 +1,4 @@
-export type GameState = 'menu' | 'tutorial' | 'playing' | 'gameOver';
+export type GameState = 'menu' | 'tutorial' | 'playing' | 'gameOver' | 'paused';
 
 export type TrashType = 'plastic' | 'glass' | 'organic' | 'paper';
 
