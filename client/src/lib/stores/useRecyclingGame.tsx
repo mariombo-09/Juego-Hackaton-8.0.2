@@ -94,6 +94,8 @@ interface RecyclingGameState {
   classifyCurrentWaste: () => void;
   revivePlayer: () => void;
   canRevive: () => boolean;
+  setCoins: (coins: number) => void;
+  togglePause: () => void;
 }
 
 const LANE_POSITIONS = [-3, -1, 1, 3]; // x positions for 4 lanes: glass, organic, paper, plastic
@@ -672,6 +674,20 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     canRevive: () => {
       const { coins } = get();
       return coins >= 150;
+    },
+
+    setCoins: (coins: number) => {
+      set({ coins });
+      saveCoinsToStorage(coins);
+    },
+
+    togglePause: () => {
+      const { gameState } = get();
+      if (gameState === 'paused') {
+        set({ gameState: 'playing' });
+      } else if (gameState === 'playing') {
+        set({ gameState: 'paused' });
+      }
     }
   }))
 );

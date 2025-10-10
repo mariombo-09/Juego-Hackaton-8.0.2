@@ -1,28 +1,14 @@
-import { useState } from 'react';
 import { useRecyclingGame } from '../lib/stores/useRecyclingGame';
 
 export default function PauseButton() {
-  const { gameState } = useRecyclingGame();
-  const [isPaused, setIsPaused] = useState(false);
+  const { gameState, togglePause } = useRecyclingGame();
 
-  // Only show pause button during active gameplay
-  if (gameState !== 'playing' && gameState !== 'tutorial') {
+  // Only show pause button during active gameplay or when paused
+  if (gameState !== 'playing' && gameState !== 'paused' && gameState !== 'tutorial') {
     return null;
   }
 
-  const togglePause = () => {
-    const { set } = useRecyclingGame.getState() as any;
-    
-    if (isPaused) {
-      // Resume game
-      set({ gameState: 'playing' });
-      setIsPaused(false);
-    } else {
-      // Pause game by setting to a paused state
-      set({ gameState: 'paused' });
-      setIsPaused(true);
-    }
-  };
+  const isPaused = gameState === 'paused';
 
   return (
     <>

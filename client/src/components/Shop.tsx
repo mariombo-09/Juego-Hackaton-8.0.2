@@ -4,7 +4,7 @@ import { usePlayerSkins, AVAILABLE_SKINS } from '../lib/stores/usePlayerSkins';
 
 export default function Shop() {
   const [isOpen, setIsOpen] = useState(false);
-  const { coins } = useRecyclingGame();
+  const { coins, setCoins } = useRecyclingGame();
   const { purchaseSkin, selectSkin, getCurrentSkin, isPurchased } = usePlayerSkins();
   const currentSkin = getCurrentSkin();
 
@@ -12,15 +12,7 @@ export default function Shop() {
     const result = purchaseSkin(skinId, coins);
     if (result.success) {
       // Update coins in the game store
-      const { set: setGameState } = useRecyclingGame.getState() as any;
-      setGameState({ coins: result.newCoins });
-      
-      // Save to localStorage
-      try {
-        localStorage.setItem('ecorunner_coins', result.newCoins.toString());
-      } catch (error) {
-        console.warn('Failed to save coins:', error);
-      }
+      setCoins(result.newCoins);
       
       // Auto-select the purchased skin
       selectSkin(skinId);
