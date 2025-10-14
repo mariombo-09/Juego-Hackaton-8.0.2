@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { useRecyclingGame } from '../lib/stores/useRecyclingGame';
 import { usePlayerSkins, AVAILABLE_SKINS } from '../lib/stores/usePlayerSkins';
+import { usePromoCodes } from '../lib/stores/usePromoCodes';
 
 export default function Shop() {
   const [isOpen, setIsOpen] = useState(false);
   const { coins, setCoins } = useRecyclingGame();
   const { purchaseSkin, selectSkin, getCurrentSkin, isPurchased } = usePlayerSkins();
+  const { redeemCode } = usePromoCodes();
   const currentSkin = getCurrentSkin();
+  
+  const [promoCode, setPromoCode] = useState('');
+  const [promoMessage, setPromoMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   const handlePurchase = (skinId: string) => {
     const result = purchaseSkin(skinId, coins);
@@ -17,6 +22,26 @@ export default function Shop() {
       // Auto-select the purchased skin
       selectSkin(skinId);
     }
+  };
+
+  const handleRedeemCode = () => {
+    if (!promoCode.trim()) {
+      setPromoMessage({ text: 'Por favor ingresa un código', type: 'error' });
+      setTimeout(() => setPromoMessage(null), 3000);
+      return;
+    }
+
+    const result = redeemCode(promoCode);
+    
+    if (result.success) {
+      setCoins(coins + result.coins);
+      setPromoMessage({ text: result.message, type: 'success' });
+      setPromoCode('');
+    } else {
+      setPromoMessage({ text: result.message, type: 'error' });
+    }
+    
+    setTimeout(() => setPromoMessage(null), 3000);
   };
 
   return (
@@ -50,6 +75,38 @@ export default function Shop() {
             <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
               <p className="text-white text-lg font-semibold">💰 Tus Monedas</p>
               <p className="text-3xl font-bold text-white">{coins}</p>
+            </div>
+          </div>
+
+          {/* Promo Codes Section */}
+          <div className="p-4 border-b-4 border-yellow-200 bg-gradient-to-br from-purple-50 to-pink-50">
+            <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+              🎁 Códigos Promocionales
+            </h3>
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={promoCode}
+                onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
+                placeholder="Ingresa tu código de 24 dígitos"
+                className="w-full px-3 py-2 border-2 border-purple-300 rounded-lg focus:outline-none focus:border-purple-500 text-center font-mono text-sm"
+                maxLength={24}
+              />
+              <button
+                onClick={handleRedeemCode}
+                className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-2 px-4 rounded-lg transition-all"
+              >
+                🎉 Canjear Código
+              </button>
+              {promoMessage && (
+                <div className={`p-2 rounded-lg text-center font-semibold text-sm ${
+                  promoMessage.type === 'success' 
+                    ? 'bg-green-100 text-green-800 border-2 border-green-300' 
+                    : 'bg-red-100 text-red-800 border-2 border-red-300'
+                }`}>
+                  {promoMessage.text}
+                </div>
+              )}
             </div>
           </div>
 
