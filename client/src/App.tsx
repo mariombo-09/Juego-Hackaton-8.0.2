@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
 import { KeyboardControls } from "@react-three/drei";
 import { useRecyclingGame } from "./lib/stores/useRecyclingGame";
+import { useGameThemes } from "./lib/stores/useGameThemes";
 import Game from "./components/Game";
 import GameUI from "./components/GameUI";
 import WasteCard from "./components/WasteCard";
@@ -45,6 +46,8 @@ const controls = [
 // Main App component
 function App() {
   const { gameState } = useRecyclingGame();
+  const { getCurrentTheme } = useGameThemes();
+  const theme = getCurrentTheme();
   const [showCanvas, setShowCanvas] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
   const [canvasError, setCanvasError] = useState<string | null>(null);
@@ -63,7 +66,7 @@ function App() {
       height: '100vh', 
       position: 'relative', 
       overflow: 'hidden',
-      background: 'linear-gradient(to bottom, #87CEEB, #98FB98)' // Sky to ground gradient
+      background: theme.background
     }}>
       {showCanvas && webglSupported && !canvasError && (
         <KeyboardControls map={controls}>

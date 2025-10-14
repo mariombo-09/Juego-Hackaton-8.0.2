@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { TrashObstacle, GameState, TrashType, Vector3, TutorialStep } from "../../types/game";
 import { WasteItem, getRandomWasteItem } from "../../data/wasteItems";
+import { usePowerUps } from "./usePowerUps";
 
 // localStorage functions for coin persistence
 const COINS_STORAGE_KEY = 'ecorunner_coins';
@@ -496,8 +497,9 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       
       if (isCorrect) {
         const points = 10 * combo;
-        const coinReward = 10;
-        message = `¡Correcto! +${points} puntos, +${coinReward} monedas`;
+        const multiplier = usePowerUps.getState().getCoinMultiplier();
+        const coinReward = 10 * multiplier;
+        message = `¡Correcto! +${points} puntos, +${coinReward} monedas${multiplier > 1 ? ` (x${multiplier})` : ''}`;
         
         set((state) => ({
           score: state.score + points,
@@ -604,8 +606,9 @@ export const useRecyclingGame = create<RecyclingGameState>()(
       
       if (isCorrect) {
         const points = 10 * combo;
-        const coinReward = 10;
-        message = `¡Correcto! ${currentWasteItem.name} va en ${currentWasteItem.correctContainer}. +${points} puntos, +${coinReward} monedas`;
+        const multiplier = usePowerUps.getState().getCoinMultiplier();
+        const coinReward = 10 * multiplier;
+        message = `¡Correcto! ${currentWasteItem.name} va en ${currentWasteItem.correctContainer}. +${points} puntos, +${coinReward} monedas${multiplier > 1 ? ` (x${multiplier})` : ''}`;
         
         set((state) => {
           const newCoins = state.coins + coinReward;

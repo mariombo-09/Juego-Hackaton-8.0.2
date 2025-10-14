@@ -36,11 +36,12 @@ function loadPromoCodesFromStorage(): PromoCode[] {
 function getDefaultPromoCodes(): PromoCode[] {
   return [
     // Códigos para 10,000 monedas (24 caracteres cada uno)
-    { code: 'ECO10KXMPL56789ABCDEFGHX', coins: 10000, used: false },
-    { code: 'RUN10KHJKL23456MNOPQRSTX', coins: 10000, used: false },
+    { code: 'CARLASANCHEZLANCHARES009', coins: 10000, used: false },
+    { code: 'RUN10KHJKL23456MNOPQRST0', coins: 10000, used: false },
     { code: 'TRY10KTUVW89012XYZ345678', coins: 10000, used: false },
     { code: 'WIN10K7ABCDEFGHIJKLMNOPQ', coins: 10000, used: false },
     { code: 'PLY10KPQRSTUVW90123XYZAB', coins: 10000, used: false },
+    { code: 'CARLASANCHEZLANCHARES000', coins: 10000, used: false },
     
     // Códigos para 20,000 monedas (24 caracteres cada uno)
     { code: 'ECO20K45678ABCDEFGHIJKLM', coins: 20000, used: false },

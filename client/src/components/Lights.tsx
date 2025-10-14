@@ -1,13 +1,19 @@
+import { useGameThemes } from '../lib/stores/useGameThemes';
+
 export default function Lights() {
+  const { getCurrentTheme } = useGameThemes();
+  const theme = getCurrentTheme();
+  const lighting = theme.lighting;
+
   return (
     <>
       {/* Ambient light for general illumination */}
-      <ambientLight intensity={0.4} color="#ffffff" />
+      <ambientLight intensity={lighting.ambientIntensity} color={lighting.ambientColor} />
       
-      {/* Main directional light (sun) */}
+      {/* Main directional light (sun/moon) */}
       <directionalLight
         position={[5, 10, 5]}
-        intensity={1}
+        intensity={lighting.sunIntensity}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -16,17 +22,17 @@ export default function Lights() {
         shadow-camera-right={20}
         shadow-camera-top={20}
         shadow-camera-bottom={-20}
-        color="#FFFACD"
+        color={lighting.sunColor}
       />
       
       {/* Fill light from opposite side */}
       <directionalLight
         position={[-5, 5, -5]}
-        intensity={0.3}
-        color="#87CEEB"
+        intensity={lighting.fillIntensity}
+        color={lighting.fillColor}
       />
       
-      {/* Point light for additional warmth */}
+      {/* Point light for additional atmosphere */}
       <pointLight
         position={[0, 5, 0]}
         intensity={0.5}

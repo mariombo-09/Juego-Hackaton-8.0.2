@@ -2,6 +2,7 @@ import { useTexture } from "@react-three/drei";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
+import { useGameThemes } from "../lib/stores/useGameThemes";
 import * as THREE from "three";
 
 // Chunk system constants
@@ -13,7 +14,7 @@ const CHUNKS_BEHIND = 2; // Keep fewer chunks behind for performance
 // Environment object types
 interface EnvironmentObject {
   id: string;
-  type: 'building' | 'tree' | 'streetlight' | 'sign' | 'truck' | 'debris';
+  type: 'building' | 'tree' | 'streetlight' | 'sign' | 'truck' | 'debris' | 'web' | 'snowflake';
   position: { x: number; y: number; z: number };
   rotation?: { x: number; y: number; z: number };
   scale?: { x: number; y: number; z: number };
@@ -51,7 +52,7 @@ class SeededRandom {
   }
 }
 
-function generateChunkObjects(chunkId: number, startZ: number, endZ: number): EnvironmentObject[] {
+function generateChunkObjects(chunkId: number, startZ: number, endZ: number, decorations: 'none' | 'webs' | 'snow'): EnvironmentObject[] {
   const objects: EnvironmentObject[] = [];
   const rng = new SeededRandom(chunkId * 12345); // Consistent seed per chunk
   
@@ -143,6 +144,42 @@ function generateChunkObjects(chunkId: number, startZ: number, endZ: number): En
       scale: { x: 0.15, y: 0.08, z: 0.15 },
       color: rng.choice(debrisColors)
     });
+  }
+  
+  // Generate theme-specific decorations
+  if (decorations === 'webs') {
+    const webCount = Math.floor(rng.range(2, 5));
+    for (let i = 0; i < webCount; i++) {
+      const side = rng.next() > 0.5 ? 1 : -1;
+      const xPos = side * rng.range(6, 14);
+      const zPos = rng.range(startZ + 2, endZ - 2);
+      const yPos = rng.range(1.5, 3.5);
+      
+      objects.push({
+        id: `web-${chunkId}-${i}`,
+        type: 'web',
+        position: { x: xPos, y: yPos, z: zPos },
+        scale: { x: 1, y: 1, z: 0.1 },
+        color: '#CCCCCC',
+        variant: Math.floor(rng.range(0, 2))
+      });
+    }
+  } else if (decorations === 'snow') {
+    const snowCount = Math.floor(rng.range(8, 15));
+    for (let i = 0; i < snowCount; i++) {
+      const xPos = rng.range(-15, 15);
+      const yPos = rng.range(2, 6);
+      const zPos = rng.range(startZ, endZ);
+      
+      objects.push({
+        id: `snowflake-${chunkId}-${i}`,
+        type: 'snowflake',
+        position: { x: xPos, y: yPos, z: zPos },
+        scale: { x: 0.15, y: 0.15, z: 0.15 },
+        color: '#FFFFFF',
+        variant: Math.floor(rng.range(0, 3))
+      });
+    }
   }
   
   return objects;
@@ -257,6 +294,39 @@ function EnvironmentObject({ object }: { object: EnvironmentObject }) {
           </mesh>
         );
         
+      case 'web':
+        return (
+          <group>
+            <mesh>
+              <planeGeometry args={[scale.x, scale.y]} />
+              <meshLambertMaterial 
+                color={color} 
+                transparent 
+                opacity={0.6}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+            <mesh position={[-scale.x * 0.3, scale.y * 0.2, 0]}>
+              <boxGeometry args={[0.02, scale.y * 0.6, 0.02]} />
+              <meshLambertMaterial color="#FFFFFF" />
+            </mesh>
+            <mesh position={[scale.x * 0.3, -scale.y * 0.2, 0]}>
+              <boxGeometry args={[0.02, scale.y * 0.6, 0.02]} />
+              <meshLambertMaterial color="#FFFFFF" />
+            </mesh>
+          </group>
+        );
+        
+      case 'snowflake':
+        return (
+          <group>
+            <mesh>
+              <sphereGeometry args={[scale.x, 6, 4]} />
+              <meshLambertMaterial color={color} emissive="#FFFFFF" emissiveIntensity={0.3} />
+            </mesh>
+          </group>
+        );
+        
       default:
         return (
           <mesh castShadow>
@@ -279,6 +349,8 @@ export default function InfiniteEnvironment() {
   const grassTexture = useTexture("/textures/grass.png");
   
   const { playerPosition } = useRecyclingGame();
+  const { getCurrentTheme } = useGameThemes();
+  const theme = getCurrentTheme();
   const chunksRef = useRef<Map<number, TerrainChunk>>(new Map());
   const activeChunksRef = useRef<Set<number>>(new Set());
   const lastLoggedChunkRef = useRef<number | null>(null);
@@ -293,7 +365,7 @@ export default function InfiniteEnvironment() {
         id: chunkId,
         startZ,
         endZ,
-        objects: generateChunkObjects(chunkId, startZ, endZ),
+        objects: generateChunkObjects(chunkId, startZ, endZ, theme.decorations),
         generated: true
       };
       
