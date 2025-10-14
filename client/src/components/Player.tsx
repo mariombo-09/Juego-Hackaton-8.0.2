@@ -40,7 +40,7 @@ export default function Player() {
   // Handle keyboard input
   useEffect(() => {
     const unsubscribeLeft = subscribeKeys(
-      (state) => state.left,
+      (state) => state.right,
       (pressed) => {
         if (pressed && (gameState === 'playing' || gameState === 'tutorial')) {
           console.log("Left key pressed, current lane:", playerLane);
@@ -55,7 +55,7 @@ export default function Player() {
     );
 
     const unsubscribeRight = subscribeKeys(
-      (state) => state.right,
+      (state) => state.left,
       (pressed) => {
         if (pressed && (gameState === 'playing' || gameState === 'tutorial')) {
           console.log("Right key pressed, current lane:", playerLane);
