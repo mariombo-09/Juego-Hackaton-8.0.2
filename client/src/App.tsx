@@ -9,6 +9,7 @@ import WasteCard from "./components/WasteCard";
 import SoundManager from "./components/SoundManager";
 import Shop from "./components/Shop";
 import PauseButton from "./components/PauseButton";
+import MobileControls from "./components/MobileControls";
 import "@fontsource/inter";
 
 // WebGL detection utility
@@ -109,6 +110,7 @@ function App() {
           <SoundManager />
           <Shop />
           <PauseButton />
+          <MobileControls />
         </KeyboardControls>
       )}
       
@@ -139,6 +141,7 @@ function App() {
           <SoundManager />
           <Shop />
           <PauseButton />
+          <MobileControls />
         </KeyboardControls>
       )}
     </div>

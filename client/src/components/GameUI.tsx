@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
+import { useMobileControls } from "../lib/stores/useMobileControls";
 
 export default function GameUI() {
+  const [showDeviceSelection, setShowDeviceSelection] = useState(false);
+  const { setMobileMode } = useMobileControls();
   const { 
     score, 
     lives, 
@@ -19,7 +23,52 @@ export default function GameUI() {
     highScore
   } = useRecyclingGame();
 
+  const handlePlayNow = () => {
+    setShowDeviceSelection(true);
+  };
+
+  const handleDeviceSelection = (isMobile: boolean) => {
+    setMobileMode(isMobile);
+    setShowDeviceSelection(false);
+    startGame();
+  };
+
   if (gameState === 'menu') {
+    if (showDeviceSelection) {
+      return (
+        <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
+          <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
+            <h2 className="text-3xl font-bold text-green-600 mb-4">
+              Selecciona tu Dispositivo
+            </h2>
+            <p className="text-lg text-gray-700 mb-6">
+              ¿Cómo quieres jugar?
+            </p>
+            <div className="space-y-4">
+              <button
+                onClick={() => handleDeviceSelection(false)}
+                className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-6 rounded-lg text-xl w-full"
+              >
+                💻 Ordenador
+              </button>
+              <button
+                onClick={() => handleDeviceSelection(true)}
+                className="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-lg text-xl w-full"
+              >
+                📱 Móvil
+              </button>
+            </div>
+            <button
+              onClick={() => setShowDeviceSelection(false)}
+              className="mt-4 text-gray-500 hover:text-gray-700 underline text-sm"
+            >
+              Volver
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
         <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
@@ -57,7 +106,7 @@ export default function GameUI() {
               🎓 Tutorial
             </button>
             <button
-              onClick={startGame}
+              onClick={handlePlayNow}
               className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-xl w-full"
             >
               ¡Jugar Ahora!

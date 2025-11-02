@@ -5,6 +5,7 @@ import { Mesh, BoxGeometry, MeshLambertMaterial } from "three";
 import * as THREE from "three";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
 import { usePlayerSkins } from "../lib/stores/usePlayerSkins";
+import { useMobileControls } from "../lib/stores/useMobileControls";
 
 enum Controls {
   left = 'left',
@@ -33,12 +34,70 @@ export default function Player() {
     runningSpeed
   } = useRecyclingGame();
   
+  const { isMobileMode, joystickDirection, isJumpPressed } = useMobileControls();
+  const lastJoystickDirectionRef = useRef<'left' | 'right' | null>(null);
+  const lastJumpPressedRef = useRef(false);
+  
   // Get current skin colors
   const { getCurrentSkin } = usePlayerSkins();
   const currentSkin = getCurrentSkin();
 
+  // Handle mobile controls
+  useEffect(() => {
+    if (!isMobileMode) return;
+
+    if (joystickDirection && joystickDirection !== lastJoystickDirectionRef.current) {
+      if (gameState === 'playing' || gameState === 'tutorial') {
+        if (joystickDirection === 'left') {
+          console.log("Mobile: Left pressed, current lane:", playerLane);
+          setPlayerLane(Math.max(0, playerLane - 1));
+          
+          if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'move-left') {
+            setTimeout(() => nextTutorialStep(), 1000);
+          }
+        } else if (joystickDirection === 'right') {
+          console.log("Mobile: Right pressed, current lane:", playerLane);
+          setPlayerLane(Math.min(3, playerLane + 1));
+          
+          if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'move-right') {
+            setTimeout(() => nextTutorialStep(), 1000);
+          }
+        }
+      }
+      lastJoystickDirectionRef.current = joystickDirection;
+    } else if (!joystickDirection) {
+      lastJoystickDirectionRef.current = null;
+    }
+
+    if (isJumpPressed && !lastJumpPressedRef.current) {
+      if ((gameState === 'playing' || gameState === 'tutorial') && !isJumping) {
+        const CONTAINER_INTERVAL = 40;
+        const JUMP_ALLOWED_DISTANCE = 8;
+        
+        const nextContainerZ = Math.ceil(playerPosition.z / CONTAINER_INTERVAL) * CONTAINER_INTERVAL;
+        const distanceToContainer = nextContainerZ - playerPosition.z;
+        
+        if (distanceToContainer <= JUMP_ALLOWED_DISTANCE && distanceToContainer > 0) {
+          console.log("Mobile: Jump pressed - near containers");
+          jump();
+          
+          if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'jump') {
+            setTimeout(() => nextTutorialStep(), 800);
+          }
+        } else {
+          console.log("Mobile: Jump not allowed - not near containers");
+        }
+      }
+      lastJumpPressedRef.current = true;
+    } else if (!isJumpPressed) {
+      lastJumpPressedRef.current = false;
+    }
+  }, [isMobileMode, joystickDirection, isJumpPressed, gameState, isJumping, playerLane, playerPosition.z]);
+
   // Handle keyboard input
   useEffect(() => {
+    if (isMobileMode) return;
+
     const unsubscribeLeft = subscribeKeys(
       (state) => state.right,
       (pressed) => {
@@ -46,7 +105,6 @@ export default function Player() {
           console.log("Left key pressed, current lane:", playerLane);
           setPlayerLane(Math.max(0, playerLane - 1));
           
-          // Tutorial progression
           if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'move-left') {
             setTimeout(() => nextTutorialStep(), 1000);
           }
@@ -61,7 +119,6 @@ export default function Player() {
           console.log("Right key pressed, current lane:", playerLane);
           setPlayerLane(Math.min(3, playerLane + 1));
           
-          // Tutorial progression
           if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'move-right') {
             setTimeout(() => nextTutorialStep(), 1000);
           }
@@ -73,20 +130,16 @@ export default function Player() {
       (state) => state.jump,
       (pressed) => {
         if (pressed && (gameState === 'playing' || gameState === 'tutorial') && !isJumping) {
-          // Check if player is near containers before allowing jump
           const CONTAINER_INTERVAL = 40;
-          const JUMP_ALLOWED_DISTANCE = 8; // Allow jumping when 8 units away from containers
+          const JUMP_ALLOWED_DISTANCE = 8;
           
-          // Find the next container station ahead
           const nextContainerZ = Math.ceil(playerPosition.z / CONTAINER_INTERVAL) * CONTAINER_INTERVAL;
           const distanceToContainer = nextContainerZ - playerPosition.z;
           
-          // Only allow jump if near containers
           if (distanceToContainer <= JUMP_ALLOWED_DISTANCE && distanceToContainer > 0) {
             console.log("Jump key pressed - near containers");
             jump();
             
-            // Tutorial progression
             if (gameState === 'tutorial' && currentTutorialStep?.targetAction === 'jump') {
               setTimeout(() => nextTutorialStep(), 800);
             }
@@ -102,7 +155,7 @@ export default function Player() {
       unsubscribeRight();
       unsubscribeJump();
     };
-  }, [subscribeKeys, setPlayerLane, jump, gameState, isJumping, playerLane]);
+  }, [isMobileMode, subscribeKeys, setPlayerLane, jump, gameState, isJumping, playerLane]);
 
   // Update player position and running animation
   useFrame((state, delta) => {
