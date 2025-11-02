@@ -14,14 +14,15 @@ export default function MobileControls() {
     return null;
   }
 
+  // 🔁 Invertimos los controles izquierda/derecha
   const handleJoystickLeft = () => {
     setActiveDirection('left');
-    setJoystickDirection('left');
+    setJoystickDirection('right'); // ← invertido
   };
 
   const handleJoystickRight = () => {
     setActiveDirection('right');
-    setJoystickDirection('right');
+    setJoystickDirection('left'); // ← invertido
   };
 
   const handleJoystickRelease = () => {
