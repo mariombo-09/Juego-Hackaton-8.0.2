@@ -1,4 +1,5 @@
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
+import { useI18n } from "../lib/i18n";
 
 interface WasteCardProps {
   className?: string;
@@ -6,6 +7,7 @@ interface WasteCardProps {
 
 export default function WasteCard({ className }: WasteCardProps) {
   const { currentWasteItem } = useRecyclingGame();
+  const { t } = useI18n();
 
   if (!currentWasteItem) return null;
 
@@ -14,7 +16,7 @@ export default function WasteCard({ className }: WasteCardProps) {
       <div className="bg-white border-4 border-gray-800 rounded-lg shadow-2xl p-4 w-56">
         {/* Header */}
         <div className="text-center mb-3">
-          <h2 className="text-lg font-bold text-gray-800 mb-2">🗂️ Clasifica esto</h2>
+          <h2 className="text-lg font-bold text-gray-800 mb-2">🗂️ {t('classifyThis')}</h2>
           <div className="w-full h-1 bg-gradient-to-r from-green-400 via-blue-400 to-yellow-400 rounded"></div>
         </div>
 

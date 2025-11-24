@@ -10,6 +10,7 @@ import SoundManager from "./components/SoundManager";
 import Shop from "./components/Shop";
 import PauseButton from "./components/PauseButton";
 import MobileControls from "./components/MobileControls";
+import LanguageSelector from "./components/LanguageSelector";
 import "@fontsource/inter";
 
 // WebGL detection utility
@@ -111,6 +112,7 @@ function App() {
           <Shop />
           <PauseButton />
           <MobileControls />
+          <LanguageSelector />
         </KeyboardControls>
       )}
       
@@ -142,6 +144,7 @@ function App() {
           <Shop />
           <PauseButton />
           <MobileControls />
+          <LanguageSelector />
         </KeyboardControls>
       )}
     </div>

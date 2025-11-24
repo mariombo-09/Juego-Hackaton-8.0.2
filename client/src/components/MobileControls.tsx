@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useMobileControls } from "../lib/stores/useMobileControls";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
+import { useI18n } from "../lib/i18n";
 
 export default function MobileControls() {
   const { isMobileMode, setJoystickDirection, setJumpPressed } = useMobileControls();
   const { gameState } = useRecyclingGame();
+  const { t } = useI18n();
   const [activeDirection, setActiveDirection] = useState<'left' | 'right' | null>(null);
   const [jumpActive, setJumpActive] = useState(false);
   const joystickRef = useRef<HTMLDivElement>(null);
@@ -62,14 +64,14 @@ export default function MobileControls() {
           style={{ touchAction: 'none' }}
         >
           <div className="text-white text-2xl">⬆️</div>
-          <div className="text-xs text-white font-bold">SALTAR</div>
+          <div className="text-xs text-white font-bold">{t('jump')}</div>
         </button>
       </div>
 
       {/* Joystick de Movimiento */}
       <div className="pointer-events-auto" ref={joystickRef}>
         <div className="bg-black bg-opacity-50 p-2 rounded-2xl">
-          <div className="text-white text-xs text-center mb-1 font-bold">MOVER</div>
+          <div className="text-white text-xs text-center mb-1 font-bold">{t('move')}</div>
           <div className="flex gap-2">
             {/* Botón Izquierda */}
             <button

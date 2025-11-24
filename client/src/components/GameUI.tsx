@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useRecyclingGame } from "../lib/stores/useRecyclingGame";
 import { useMobileControls } from "../lib/stores/useMobileControls";
+import { useI18n } from "../lib/i18n";
 
 export default function GameUI() {
   const [showDeviceSelection, setShowDeviceSelection] = useState(false);
   const { setMobileMode } = useMobileControls();
+  const { t } = useI18n();
   const { 
     score, 
     lives, 
@@ -39,30 +41,30 @@ export default function GameUI() {
         <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
           <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
             <h2 className="text-3xl font-bold text-green-600 mb-4">
-              Selecciona tu Dispositivo
+              {t('selectDevice')}
             </h2>
             <p className="text-lg text-gray-700 mb-6">
-              ¿Cómo quieres jugar?
+              {t('howToPlay2')}
             </p>
             <div className="space-y-4">
               <button
                 onClick={() => handleDeviceSelection(false)}
                 className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-6 rounded-lg text-xl w-full"
               >
-                💻 Ordenador
+                💻 {t('computer')}
               </button>
               <button
                 onClick={() => handleDeviceSelection(true)}
                 className="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-lg text-xl w-full"
               >
-                📱 Móvil
+                📱 {t('mobile')}
               </button>
             </div>
             <button
               onClick={() => setShowDeviceSelection(false)}
               className="mt-4 text-gray-500 hover:text-gray-700 underline text-sm"
             >
-              Volver
+              {t('back')}
             </button>
           </div>
         </div>
@@ -73,43 +75,43 @@ export default function GameUI() {
       <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
         <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
           <h1 className="text-4xl font-bold text-green-600 mb-4">
-            🌍 EcoRunner 🌍
+            🌍 {t('ecoRunner')} 🌍
           </h1>
           <p className="text-lg text-gray-700 mb-6">
-            ¡Ayuda a limpiar las calles clasificando la basura correctamente!
+            {t('helpCleanStreets')}
           </p>
           <div className="mb-6 text-left">
-            <h3 className="font-bold text-lg mb-2">Controles:</h3>
-            <p className="text-sm mb-1">← → : Cambiar carril</p>
-            <p className="text-sm mb-1">Espacio: Saltar y clasificar</p>
-            <p className="text-sm">R: Reiniciar</p>
+            <h3 className="font-bold text-lg mb-2">{t('controls')}</h3>
+            <p className="text-sm mb-1">← → : {t('changeLane')}</p>
+            <p className="text-sm mb-1">{t('jumpAndClassify')}</p>
+            <p className="text-sm">R: {t('restart')}</p>
           </div>
           <div className="mb-6 text-left">
-            <h3 className="font-bold text-lg mb-2">Reciclaje Correcto:</h3>
-            <p className="text-sm mb-1">🟡 Plástico (amarillo)</p>
-            <p className="text-sm mb-1">🟢 Vidrio (verde)</p>
-            <p className="text-sm mb-1">🟤 Orgánico (marrón)</p>
-            <p className="text-sm">🔵 Papel (azul)</p>
+            <h3 className="font-bold text-lg mb-2">{t('correctRecycling')}</h3>
+            <p className="text-sm mb-1">🟡 {t('plastic')}</p>
+            <p className="text-sm mb-1">🟢 {t('glass')}</p>
+            <p className="text-sm mb-1">🟤 {t('organic')}</p>
+            <p className="text-sm">🔵 {t('paper')}</p>
           </div>
           <div className="mb-6 text-left">
-            <h3 className="font-bold text-lg mb-2">Cómo Jugar:</h3>
-            <p className="text-sm mb-1">• Muévete entre carriles con ← →</p>
-            <p className="text-sm mb-1">• Colócate en el carril del cubo correcto</p>
-            <p className="text-sm mb-1">• Salta con ESPACIO para clasificar</p>
-            <p className="text-sm">• Evita chocar con la basura sin clasificar</p>
+            <h3 className="font-bold text-lg mb-2">{t('howToPlay')}</h3>
+            <p className="text-sm mb-1">• {t('moveBetweenLanes')} ← →</p>
+            <p className="text-sm mb-1">• {t('positionCorrectBin')}</p>
+            <p className="text-sm mb-1">• {t('jumpWithSpace')}</p>
+            <p className="text-sm">• {t('avoidTrash')}</p>
           </div>
           <div className="space-y-4">
             <button
               onClick={startTutorial}
               className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg text-xl w-full"
             >
-              🎓 Tutorial
+              🎓 {t('tutorial')}
             </button>
             <button
               onClick={handlePlayNow}
               className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-xl w-full"
             >
-              ¡Jugar Ahora!
+              {t('playNow')}
             </button>
           </div>
         </div>
@@ -122,7 +124,7 @@ export default function GameUI() {
       <>
         {/* Tutorial HUD - simplified */}
         <div className="absolute top-4 left-4 bg-blue-600 bg-opacity-90 text-white p-4 rounded-lg z-10 max-w-md">
-          <div className="text-lg font-bold mb-2">🎓 Tutorial EcoRunner</div>
+          <div className="text-lg font-bold mb-2">🎓 {t('tutorialEcoRunner')}</div>
           {currentTutorialStep && (
             <>
               <h3 className="text-lg font-bold mb-2">{currentTutorialStep.title}</h3>
@@ -138,13 +140,13 @@ export default function GameUI() {
             onClick={nextTutorialStep}
             className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded mr-2"
           >
-            Continuar
+            {t('continue')}
           </button>
           <button
             onClick={completeTutorial}
             className="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
           >
-            Saltar Tutorial
+            {t('skipTutorial')}
           </button>
         </div>
 
@@ -152,7 +154,7 @@ export default function GameUI() {
         {classificationMessage && (
           <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
             <div className={`text-2xl font-bold px-6 py-3 rounded-lg ${
-              classificationMessage.includes('¡Correcto!') || classificationMessage.includes('¡Bien!') || classificationMessage.includes('¡Excelente!')
+              classificationMessage.includes(t('correct')) || classificationMessage.includes(t('well')) || classificationMessage.includes(t('excellent'))
                 ? 'bg-green-500 text-white' 
                 : 'bg-blue-500 text-white'
             }`}>
@@ -168,10 +170,10 @@ export default function GameUI() {
     return (
       <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 z-10">
         <div className="bg-white rounded-lg p-8 text-center shadow-lg max-w-md">
-          <h2 className="text-3xl font-bold text-red-600 mb-4">¡Juego Terminado!</h2>
-          <p className="text-xl mb-2">Puntuación Final: {score}</p>
-          <p className="text-lg mb-2">🏆 Récord: {highScore}</p>
-          <p className="text-xl mb-4">💰 Monedas: {coins}</p>
+          <h2 className="text-3xl font-bold text-red-600 mb-4">{t('gameOver')}</h2>
+          <p className="text-xl mb-2">{t('finalScore')} {score}</p>
+          <p className="text-lg mb-2">🏆 {t('record')} {highScore}</p>
+          <p className="text-xl mb-4">💰 {t('coins')} {coins}</p>
           
           <div className="space-y-3">
             {canRevive() && (
@@ -179,7 +181,7 @@ export default function GameUI() {
                 onClick={revivePlayer}
                 className="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg text-lg w-full"
               >
-                💖 Revivir (150 monedas)
+                💖 {t('revive')} (150 {t('coins').toLowerCase()})
               </button>
             )}
             
@@ -187,13 +189,13 @@ export default function GameUI() {
               onClick={restartGame}
               className="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded w-full"
             >
-              🔄 Jugar de Nuevo
+              🔄 {t('playAgain')}
             </button>
           </div>
           
           {!canRevive() && (
             <p className="text-sm text-gray-600 mt-3">
-              Necesitas al menos 150 monedas para revivir
+              {t('needCoinsToRevive')}
             </p>
           )}
         </div>
@@ -205,13 +207,13 @@ export default function GameUI() {
     <>
       {/* HUD */}
       <div className="absolute top-4 left-4 bg-black bg-opacity-70 text-white p-4 rounded-lg z-10">
-        <div className="text-xl font-bold mb-2">Puntuación: {score}</div>
-        <div className="text-lg mb-2">🏆 Récord: {highScore}</div>
-        <div className="text-lg mb-2">Vidas: {'❤️'.repeat(lives)}</div>
-        <div className="text-lg mb-2">💰 Monedas: {coins}</div>
+        <div className="text-xl font-bold mb-2">{t('score')} {score}</div>
+        <div className="text-lg mb-2">🏆 {t('record')} {highScore}</div>
+        <div className="text-lg mb-2">{t('lives')} {'❤️'.repeat(lives)}</div>
+        <div className="text-lg mb-2">💰 {t('coins')} {coins}</div>
         {combo > 1 && (
           <div className="text-yellow-400 text-lg font-bold">
-            ¡Combo x{combo}!
+            {t('combo')}{combo}!
           </div>
         )}
       </div>
@@ -220,7 +222,7 @@ export default function GameUI() {
       {classificationMessage && (
         <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
           <div className={`text-3xl font-bold px-6 py-3 rounded-lg ${
-            classificationMessage.includes('¡Correcto!') 
+            classificationMessage.includes(t('correct')) 
               ? 'bg-green-500 text-white' 
               : 'bg-red-500 text-white'
           }`}>
@@ -231,7 +233,7 @@ export default function GameUI() {
 
       {/* Instructions */}
       <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-70 text-white p-2 rounded text-sm z-10">
-        Usa ← → para cambiar carril • ESPACIO para saltar y clasificar
+        {t('instructions')}
       </div>
     </>
   );

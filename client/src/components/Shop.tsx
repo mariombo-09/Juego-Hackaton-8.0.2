@@ -4,9 +4,11 @@ import { usePlayerSkins, AVAILABLE_SKINS } from '../lib/stores/usePlayerSkins';
 import { usePromoCodes } from '../lib/stores/usePromoCodes';
 import { useGameThemes, AVAILABLE_THEMES } from '../lib/stores/useGameThemes';
 import { usePowerUps, AVAILABLE_POWERUPS } from '../lib/stores/usePowerUps';
+import { useI18n } from '../lib/i18n';
 
 export default function Shop() {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useI18n();
   const { coins, setCoins, lives } = useRecyclingGame();
   const { purchaseSkin, selectSkin, getCurrentSkin, isPurchased } = usePlayerSkins();
   const { redeemCode } = usePromoCodes();
@@ -31,7 +33,7 @@ export default function Shop() {
 
   const handleRedeemCode = () => {
     if (!promoCode.trim()) {
-      setPromoMessage({ text: 'Por favor ingresa un código', type: 'error' });
+      setPromoMessage({ text: t('pleaseEnterCode'), type: 'error' });
       setTimeout(() => setPromoMessage(null), 3000);
       return;
     }
@@ -82,7 +84,7 @@ export default function Shop() {
       >
         <div className="flex flex-col items-center">
           <span className="text-2xl mb-1">🛒</span>
-          <span className="text-xs">TIENDA</span>
+          <span className="text-xs">{t('shop')}</span>
         </div>
       </button>
 
@@ -92,7 +94,7 @@ export default function Shop() {
           {/* Header with coins */}
           <div className="bg-gradient-to-r from-yellow-400 to-yellow-600 p-4 sticky top-0 z-10">
             <div className="flex justify-between items-center mb-2">
-              <h2 className="text-2xl font-bold text-white">🛒 Tienda</h2>
+              <h2 className="text-2xl font-bold text-white">🛒 {t('store')}</h2>
               <button
                 onClick={() => setIsOpen(false)}
                 className="text-white hover:text-gray-200 text-2xl font-bold"
@@ -101,7 +103,7 @@ export default function Shop() {
               </button>
             </div>
             <div className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
-              <p className="text-white text-lg font-semibold">💰 Tus Monedas</p>
+              <p className="text-white text-lg font-semibold">💰 {t('yourCoins')}</p>
               <p className="text-3xl font-bold text-white">{coins}</p>
             </div>
           </div>
@@ -109,14 +111,14 @@ export default function Shop() {
           {/* Promo Codes Section */}
           <div className="p-4 border-b-4 border-yellow-200 bg-gradient-to-br from-purple-50 to-pink-50">
             <h3 className="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
-              🎁 Códigos Promocionales
+              🎁 {t('promoCodes')}
             </h3>
             <div className="space-y-2">
               <input
                 type="text"
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                placeholder="Ingresa tu código de 24 dígitos"
+                placeholder={t('enterCode')}
                 className="w-full px-3 py-2 border-2 border-purple-300 rounded-lg focus:outline-none focus:border-purple-500 text-center font-mono text-sm"
                 maxLength={24}
               />
@@ -124,7 +126,7 @@ export default function Shop() {
                 onClick={handleRedeemCode}
                 className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-2 px-4 rounded-lg transition-all"
               >
-                🎉 Canjear Código
+                🎉 {t('redeemCode')}
               </button>
               {promoMessage && (
                 <div className={`p-2 rounded-lg text-center font-semibold text-sm ${
@@ -140,7 +142,7 @@ export default function Shop() {
 
           {/* Maps/Themes Section */}
           <div className="p-4 border-b-4 border-yellow-200 bg-gradient-to-br from-blue-50 to-cyan-50">
-            <h3 className="text-lg font-bold text-gray-800 mb-3">🗺️ Mapas Temáticos</h3>
+            <h3 className="text-lg font-bold text-gray-800 mb-3">🗺️ {t('themeMaps')}</h3>
             <div className="space-y-3">
               {AVAILABLE_THEMES.map((theme) => {
                 const purchased = isThemePurchased(theme.id);
@@ -160,12 +162,12 @@ export default function Shop() {
                   >
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex-1">
-                        <h3 className="font-bold text-gray-800">{theme.name}</h3>
-                        <p className="text-xs text-gray-600">{theme.description}</p>
+                        <h3 className="font-bold text-gray-800">{t(`theme${theme.id.charAt(0).toUpperCase()}${theme.id.slice(1)}` as any)}</h3>
+                        <p className="text-xs text-gray-600">{t(`theme${theme.id.charAt(0).toUpperCase()}${theme.id.slice(1)}Desc` as any)}</p>
                       </div>
                       <div className="text-right">
                         {theme.price === 0 ? (
-                          <span className="text-green-600 font-bold text-sm">GRATIS</span>
+                          <span className="text-green-600 font-bold text-sm">{t('free')}</span>
                         ) : (
                           <span className="text-yellow-600 font-bold">{theme.price} 💰</span>
                         )}
@@ -183,21 +185,21 @@ export default function Shop() {
                               : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                           }`}
                         >
-                          {canAfford ? '💳 Comprar' : '🔒 Bloqueado'}
+                          {canAfford ? `💳 ${t('buy')}` : `🔒 ${t('locked')}`}
                         </button>
                       ) : isCurrentTheme ? (
                         <button
                           disabled
                           className="flex-1 py-2 px-4 rounded font-semibold text-sm bg-green-500 text-white"
                         >
-                          ✓ Equipado
+                          ✓ {t('equipped')}
                         </button>
                       ) : (
                         <button
                           onClick={() => selectTheme(theme.id)}
                           className="flex-1 py-2 px-4 rounded font-semibold text-sm bg-blue-500 hover:bg-blue-600 text-white transition-all"
                         >
-                          🎨 Equipar
+                          🎨 {t('equip')}
                         </button>
                       )}
                     </div>
@@ -209,7 +211,7 @@ export default function Shop() {
 
           {/* Power-ups Section */}
           <div className="p-4 border-b-4 border-yellow-200 bg-gradient-to-br from-orange-50 to-red-50">
-            <h3 className="text-lg font-bold text-gray-800 mb-3">⚡ Bonus y Power-ups</h3>
+            <h3 className="text-lg font-bold text-gray-800 mb-3">⚡ {t('powerups')}</h3>
             <div className="space-y-3">
               {AVAILABLE_POWERUPS.map((powerUp) => {
                 const canAfford = coins >= powerUp.price;
@@ -222,9 +224,9 @@ export default function Shop() {
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex-1">
                         <h3 className="font-bold text-gray-800">
-                          {powerUp.icon} {powerUp.name}
+                          {powerUp.icon} {t(`powerup${powerUp.id.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')}` as any)}
                         </h3>
-                        <p className="text-xs text-gray-600">{powerUp.description}</p>
+                        <p className="text-xs text-gray-600">{t(`powerup${powerUp.id.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('')}Desc` as any)}</p>
                       </div>
                       <div className="text-right">
                         <span className="text-yellow-600 font-bold">{powerUp.price} 💰</span>
@@ -240,7 +242,7 @@ export default function Shop() {
                           : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                       }`}
                     >
-                      {canAfford ? '💳 Comprar' : '🔒 Bloqueado'}
+                      {canAfford ? `💳 ${t('buy')}` : `🔒 ${t('locked')}`}
                     </button>
                   </div>
                 );
@@ -268,7 +270,7 @@ export default function Shop() {
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex-1">
-                      <h3 className="font-bold text-gray-800">{skin.name}</h3>
+                      <h3 className="font-bold text-gray-800">{t(`skin${skin.id.charAt(0).toUpperCase()}${skin.id.slice(1).replace(/_/g, '')}` as any)}</h3>
                       <div className="flex gap-1 mt-1">
                         <div 
                           className="w-4 h-4 rounded-full border border-gray-300" 
@@ -289,7 +291,7 @@ export default function Shop() {
                     </div>
                     <div className="text-right">
                       {skin.price === 0 ? (
-                        <span className="text-green-600 font-bold text-sm">GRATIS</span>
+                        <span className="text-green-600 font-bold text-sm">{t('free')}</span>
                       ) : (
                         <span className="text-yellow-600 font-bold">{skin.price} 💰</span>
                       )}
@@ -307,21 +309,21 @@ export default function Shop() {
                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         }`}
                       >
-                        {canAfford ? '💳 Comprar' : '🔒 Bloqueado'}
+                        {canAfford ? `💳 ${t('buy')}` : `🔒 ${t('locked')}`}
                       </button>
                     ) : isCurrentSkin ? (
                       <button
                         disabled
                         className="flex-1 py-2 px-4 rounded font-semibold text-sm bg-green-500 text-white"
                       >
-                        ✓ Equipado
+                        ✓ {t('equipped')}
                       </button>
                     ) : (
                       <button
                         onClick={() => selectSkin(skin.id)}
                         className="flex-1 py-2 px-4 rounded font-semibold text-sm bg-blue-500 hover:bg-blue-600 text-white transition-all"
                       >
-                        👕 Equipar
+                        👕 {t('equip')}
                       </button>
                     )}
                   </div>

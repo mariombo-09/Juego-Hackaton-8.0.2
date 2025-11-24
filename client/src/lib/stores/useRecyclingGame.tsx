@@ -3,6 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 import { TrashObstacle, GameState, TrashType, Vector3, TutorialStep } from "../../types/game";
 import { WasteItem, getRandomWasteItem } from "../../data/wasteItems";
 import { usePowerUps } from "./usePowerUps";
+import { getTranslation, getTutorialSteps } from "../i18n";
 
 // localStorage functions for coin persistence
 const COINS_STORAGE_KEY = 'ecorunner_coins';
@@ -109,44 +110,6 @@ const SPAWN_DISTANCE_TUTORIAL = 12; // Spawn obstacle every 12 units in tutorial
 const MAX_OBSTACLES_PLAYING = 15; // Maximum obstacles in playing mode
 const MAX_OBSTACLES_TUTORIAL = 8; // Maximum obstacles in tutorial mode
 
-const TUTORIAL_STEPS: TutorialStep[] = [
-  {
-    id: 'welcome',
-    title: '¡Bienvenido a EcoRunner!',
-    description: 'Aprenderás a clasificar basura para ayudar al medio ambiente.',
-    instruction: 'Lee la información y haz clic en "Continuar"',
-  },
-  {
-    id: 'movement',
-    title: 'Movimiento por Carriles',
-    description: 'Usa las teclas de flecha o A/D para moverte entre carriles.',
-    instruction: 'Prueba mover tu personaje a la izquierda',
-    targetAction: 'move-left',
-    completionMessage: '¡Bien! Ahora prueba mover a la derecha',
-  },
-  {
-    id: 'jumping',
-    title: 'Saltar y Clasificar',
-    description: 'Presiona ESPACIO para saltar sobre obstáculos y clasificar basura.',
-    instruction: 'Presiona ESPACIO para saltar',
-    targetAction: 'jump',
-    completionMessage: '¡Excelente! El salto también sirve para clasificar basura.',
-  },
-  {
-    id: 'trash-types',
-    title: 'Tipos de Basura y Colores',
-    description: 'Hay 4 tipos de basura: Plástico (amarillo), Vidrio (verde), Orgánico (marrón), y Papel (azul).',
-    instruction: 'Memoriza los colores correctos para cada tipo de basura',
-  },
-  {
-    id: 'classification',
-    title: 'Clasificación Correcta',
-    description: 'Muévete al carril del cubo correcto y salta para clasificar. De izquierda a derecha: Vidrio=verde, Orgánico=marrón, Papel=azul, Plástico=amarillo.',
-    instruction: 'Clasifica correctamente la basura que aparece',
-    targetAction: 'classify-correct',
-    completionMessage: '¡Perfecto! Has aprendido a reciclar correctamente.',
-  }
-];
 
 export const useRecyclingGame = create<RecyclingGameState>()(
   subscribeWithSelector((set, get) => ({
@@ -199,6 +162,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     
     startTutorial: () => {
       const savedCoins = loadCoinsFromStorage();
+      const tutorialSteps = getTutorialSteps();
       set({
         gameState: 'tutorial',
         score: 0,
@@ -212,7 +176,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         distanceTraveled: 0,
         lastSpawnDistance: 0,
         tutorialStep: 0,
-        currentTutorialStep: TUTORIAL_STEPS[0],
+        currentTutorialStep: tutorialSteps[0],
         currentWasteItem: getRandomWasteItem()
       });
     },
@@ -434,7 +398,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
             }, 2000);
             
             set({
-              classificationMessage: '¡Chocaste con la basura! -1 vida',
+              classificationMessage: `${getTranslation('incorrect')} -1 ${getTranslation('lives').toLowerCase()}`,
               messageTimeout: timeout
             });
             
@@ -499,7 +463,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         const points = 10 * combo;
         const multiplier = usePowerUps.getState().getCoinMultiplier();
         const coinReward = 10 * multiplier;
-        message = `¡Correcto! +${points} puntos, +${coinReward} monedas${multiplier > 1 ? ` (x${multiplier})` : ''}`;
+        message = `${getTranslation('correct')} +${points}, +${coinReward} ${getTranslation('coins').toLowerCase()}${multiplier > 1 ? ` (x${multiplier})` : ''}`;
         
         set((state) => ({
           score: state.score + points,
@@ -508,7 +472,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         }));
       } else {
         const lifePenalty = 1;
-        message = `¡Incorrecto! Era ${obstacle.trashType}, -${lifePenalty} vida`;
+        message = `${getTranslation('incorrect')} -${lifePenalty} ${getTranslation('lives').toLowerCase()}`;
         
         let newLives = 0;
         set((state) => {
@@ -545,15 +509,16 @@ export const useRecyclingGame = create<RecyclingGameState>()(
     nextTutorialStep: () => {
       const { tutorialStep } = get();
       const nextStep = tutorialStep + 1;
+      const tutorialSteps = getTutorialSteps();
       
-      if (nextStep >= TUTORIAL_STEPS.length) {
+      if (nextStep >= tutorialSteps.length) {
         get().completeTutorial();
         return;
       }
       
       set({
         tutorialStep: nextStep,
-        currentTutorialStep: TUTORIAL_STEPS[nextStep]
+        currentTutorialStep: tutorialSteps[nextStep]
       });
     },
     
@@ -608,7 +573,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         const points = 10 * combo;
         const multiplier = usePowerUps.getState().getCoinMultiplier();
         const coinReward = 10 * multiplier;
-        message = `¡Correcto! ${currentWasteItem.name} va en ${currentWasteItem.correctContainer}. +${points} puntos, +${coinReward} monedas${multiplier > 1 ? ` (x${multiplier})` : ''}`;
+        message = `${getTranslation('correct')} +${points}, +${coinReward} ${getTranslation('coins').toLowerCase()}${multiplier > 1 ? ` (x${multiplier})` : ''}`;
         
         set((state) => {
           const newCoins = state.coins + coinReward;
@@ -621,7 +586,7 @@ export const useRecyclingGame = create<RecyclingGameState>()(
         });
       } else {
         const lifePenalty = 1;
-        message = `¡Incorrecto! ${currentWasteItem.name} va en ${currentWasteItem.correctContainer}, no aquí. -${lifePenalty} vida`;
+        message = `${getTranslation('incorrect')} -${lifePenalty} ${getTranslation('lives').toLowerCase()}`;
         
         let newLives = 0;
         set((state) => {
