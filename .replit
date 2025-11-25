@@ -8,28 +8,13 @@ packages = ["pwntools"]
 
 [deployment]
 deploymentTarget = "autoscale"
-build = ["npm", "run", "build"]
-run = ["npm", "run", "start"]
+build = "npm run build"
+run = "npm run start"
 
+# Replit solo expone un puerto. Este será el principal.
 [[ports]]
 localPort = 5000
 externalPort = 80
-
-[[ports]]
-localPort = 36437
-externalPort = 3002
-
-[[ports]]
-localPort = 44107
-externalPort = 3000
-
-[[ports]]
-localPort = 44983
-externalPort = 3003
-
-[[ports]]
-localPort = 45913
-externalPort = 3001
 
 [workflows]
 runButton = "Project"
@@ -50,4 +35,4 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "npm run dev"
-waitForPort = 500
+waitForPort = 5000
