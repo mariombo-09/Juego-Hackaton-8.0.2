@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 
-export type Language = 'es' | 'fr' | 'it' | 'zh';
+export type Language = 'en' | 'es' | 'fr' | 'it' | 'zh';
 
 export const LANGUAGES = {
+  en: { name: 'English', flag: '🇬🇧' },
   es: { name: 'Español', flag: '🇪🇸' },
   fr: { name: 'Français', flag: '🇫🇷' },
   it: { name: 'Italiano', flag: '🇮🇹' },
@@ -10,6 +11,139 @@ export const LANGUAGES = {
 };
 
 const translations = {
+  en: {
+    // Menu
+    ecoRunner: 'EcoRunner',
+    helpCleanStreets: 'Help clean the streets by sorting trash correctly!',
+    controls: 'Controls:',
+    changeLane: 'Change lane',
+    jumpAndClassify: 'Jump and classify',
+    restart: 'Restart',
+    correctRecycling: 'Correct Recycling:',
+    plastic: 'Plastic (yellow)',
+    glass: 'Glass (green)',
+    organic: 'Organic (brown)',
+    paper: 'Paper (blue)',
+    howToPlay: 'How to Play:',
+    moveBetweenLanes: 'Move between lanes with',
+    positionCorrectBin: 'Position yourself in the correct bin lane',
+    jumpWithSpace: 'Jump with SPACE to classify',
+    avoidTrash: 'Avoid hitting unsorted trash',
+    tutorial: 'Tutorial',
+    playNow: 'Play Now!',
+    
+    // Device selection
+    selectDevice: 'Select your Device',
+    howToPlay2: 'How do you want to play?',
+    computer: 'Computer',
+    mobile: 'Mobile',
+    back: 'Back',
+    
+    // Tutorial
+    tutorialEcoRunner: 'EcoRunner Tutorial',
+    continue: 'Continue',
+    skipTutorial: 'Skip Tutorial',
+    
+    // Tutorial steps
+    welcomeTitle: 'Welcome to EcoRunner!',
+    welcomeDesc: 'You will learn to sort trash to help the environment.',
+    welcomeInstr: 'Read the information and click "Continue"',
+    movementTitle: 'Lane Movement',
+    movementDesc: 'Use arrow keys or A/D to move between lanes.',
+    movementInstr: 'Try moving your character to the left',
+    movementComplete: 'Good! Now try moving to the right',
+    jumpingTitle: 'Jumping and Sorting',
+    jumpingDesc: 'Press SPACE to jump over obstacles and sort trash.',
+    jumpingInstr: 'Press SPACE to jump',
+    jumpingComplete: 'Excellent! Jumping also helps you sort trash.',
+    trashTypesTitle: 'Trash Types and Colors',
+    trashTypesDesc: 'There are 4 types of trash: Plastic (yellow), Glass (green), Organic (brown), and Paper (blue).',
+    trashTypesInstr: 'Memorize the correct colors for each trash type',
+    classificationTitle: 'Correct Sorting',
+    classificationDesc: 'Move to the correct bin lane and jump to sort. From left to right: Glass=green, Organic=brown, Paper=blue, Plastic=yellow.',
+    classificationInstr: 'Sort the trash that appears correctly',
+    classificationComplete: 'Perfect! You have learned to recycle correctly.',
+    
+    // Game Over
+    gameOver: 'Game Over!',
+    finalScore: 'Final Score:',
+    record: 'Record:',
+    coins: 'Coins:',
+    revive: 'Revive',
+    playAgain: 'Play Again',
+    needCoinsToRevive: 'You need at least 150 coins to revive',
+    
+    // HUD
+    score: 'Score:',
+    lives: 'Lives:',
+    combo: 'Combo x',
+    instructions: 'Use ← → to change lane • SPACE to jump and sort',
+    
+    // Pause
+    pause: 'PAUSE',
+    resume: 'RESUME',
+    gamePaused: 'GAME PAUSED',
+    gamePausedDesc: 'The game is paused. Click "Resume" to continue playing',
+    resumeGame: 'Resume Game',
+    
+    // Mobile controls
+    jump: 'JUMP',
+    move: 'MOVE',
+    
+    // Waste card
+    classifyThis: 'Classify this',
+    
+    // Shop
+    shop: 'SHOP',
+    store: 'Store',
+    yourCoins: 'Your Coins',
+    promoCodes: 'Promo Codes',
+    enterCode: 'Enter your 24-digit code',
+    redeemCode: 'Redeem Code',
+    pleaseEnterCode: 'Please enter a code',
+    themeMaps: 'Theme Maps',
+    free: 'FREE',
+    buy: 'Buy',
+    locked: 'Locked',
+    equipped: 'Equipped',
+    equip: 'Equip',
+    powerups: 'Bonus and Power-ups',
+    
+    // Themes
+    themeNormal: 'Normal',
+    themeNormalDesc: 'The classic game map',
+    themeHalloween: 'Halloween',
+    themeHalloweenDesc: 'Night Halloween map with pumpkins and spider webs',
+    themeChristmas: 'Christmas',
+    themeChristmasDesc: 'Snowy Christmas map with colorful gifts',
+    
+    // Skins
+    skinClassic: 'Classic',
+    skinRedFire: 'Red Fire',
+    skinBlueOcean: 'Blue Ocean',
+    skinGreenForest: 'Green Forest',
+    skinPurpleMystic: 'Purple Mystic',
+    skinPinkPastel: 'Pink Pastel',
+    skinSummer: 'Summer Mode',
+    skinSanta: 'Santa Claus',
+    skinHalloween: 'Halloween',
+    skinGolden: 'Premium Golden',
+    
+    // Power-ups
+    powerupCoin2x: 'Coins x2',
+    powerupCoin2xDesc: 'Doubles coins earned for 30 seconds',
+    powerupCoin5x: 'Coins x5',
+    powerupCoin5xDesc: 'Multiplies coins earned by 5 for 30 seconds',
+    powerupExtraLife: 'Extra Life',
+    powerupExtraLifeDesc: 'Adds an extra life to the current game',
+    
+    // Messages
+    correct: 'Correct!',
+    incorrect: 'Incorrect!',
+    well: 'Good!',
+    excellent: 'Excellent!',
+  },
+  
   es: {
     // Menu
     ecoRunner: 'EcoRunner',
@@ -548,10 +682,10 @@ const LANGUAGE_STORAGE_KEY = 'ecorunner_language';
 function loadLanguageFromStorage(): Language {
   try {
     const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return (saved as Language) || 'es';
+    return (saved as Language) || 'en';
   } catch (error) {
     console.warn('Failed to load language from localStorage:', error);
-    return 'es';
+    return 'en';
   }
 }
 
@@ -566,7 +700,7 @@ function saveLanguageToStorage(language: Language) {
 interface I18nState {
   language: Language;
   setLanguage: (language: Language) => void;
-  t: (key: keyof typeof translations.es) => string;
+  t: (key: keyof typeof translations.en) => string;
 }
 
 export const useI18n = create<I18nState>((set, get) => ({
@@ -577,19 +711,19 @@ export const useI18n = create<I18nState>((set, get) => ({
     saveLanguageToStorage(language);
   },
   
-  t: (key: keyof typeof translations.es) => {
+  t: (key: keyof typeof translations.en) => {
     const { language } = get();
-    return translations[language][key] || translations.es[key] || key;
+    return translations[language][key] || translations.en[key] || key;
   }
 }));
 
-export function getTranslation(key: keyof typeof translations.es): string {
+export function getTranslation(key: keyof typeof translations.en): string {
   const language = useI18n.getState().language;
-  return translations[language][key] || translations.es[key] || key;
+  return translations[language][key] || translations.en[key] || key;
 }
 
 export function getTutorialSteps() {
-  const t = (key: keyof typeof translations.es) => getTranslation(key);
+  const t = (key: keyof typeof translations.en) => getTranslation(key);
   
   return [
     {
